@@ -59,6 +59,7 @@ internal fun XposedModule.installCrtDozeEntry(
     ownsFade: (Any) -> Boolean,
 ): Boolean {
     var installed = false
+    val failures = mutableListOf<Throwable>()
     listOf(
         "com.android.server.display.DisplayPowerController",
         "com.android.server.display.DisplayPowerController2",
@@ -69,8 +70,24 @@ internal fun XposedModule.installCrtDozeEntry(
             } catch (_: ClassNotFoundException) {
                 return@forEach
             }
-        if (installCrtDozeController(cl, controller, enabled, effectiveDozeState, ownsFade)) {
+        if (installCrtDozeController(
+                cl,
+                controller,
+                enabled,
+                effectiveDozeState,
+                ownsFade,
+                failures,
+            )
+        ) {
             installed = true
+        }
+    }
+    if (!installed) {
+        failures.forEach {
+            Logger.warn(
+                "target not found tweak=CrtScreenOff member=${it.member()} " +
+                    "build=${Build.ID} reason=${it.reason()}",
+            )
         }
     }
     return installed
@@ -82,6 +99,7 @@ private fun XposedModule.installCrtDozeController(
     enabled: () -> Boolean,
     effectiveDozeState: (Any, Any) -> Int,
     ownsFade: (Any) -> Boolean,
+    failures: MutableList<Throwable>,
 ): Boolean {
     val resolved =
         resolving {
@@ -136,10 +154,7 @@ private fun XposedModule.installCrtDozeController(
                 )
             Triple(bindings, stateChange, Pair(brightness, update))
         }.getOrElse {
-            Logger.warn(
-                "target not found tweak=CrtScreenOff member=${it.member()} " +
-                    "build=${Build.ID} reason=${it.reason()}",
-            )
+            failures.add(it)
             return false
         }
     val (bindings, stateChange, methods) = resolved
