@@ -733,6 +733,9 @@ private fun XposedModule.installCrtScreenOff(cl: ClassLoader): Boolean {
                     String::class.java,
                     flag,
                 )
+            } ?: orNullIfMissing {
+                // Motorola moto g54 5G V1TDS35H.83-20-5-8-2-1-6 services.jar
+                stateController.requiredMethod("updateDisplayState", request, flag, flag, flag)
             } ?: stateController.requiredMethod("updateDisplayState", request, flag, flag)
         }.getOrElse { return missing("DisplayStateController#updateDisplayState", it) }
     val stateBindings =
