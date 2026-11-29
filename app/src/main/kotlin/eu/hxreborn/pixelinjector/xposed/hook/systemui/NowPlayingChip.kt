@@ -286,6 +286,8 @@ private class ChipSessions(
 
     @Volatile private var closed = false
     private var lastLoggedPlayback: Pair<Boolean, String?>? = null
+    private var iconPackage: String? = null
+    private var iconDrawable: Drawable? = null
     private val listener =
         MediaSessionManager.OnActiveSessionsChangedListener { active ->
             isolateChipCallback(TWEAK, "sessions") { replace(active.orEmpty()) }
@@ -349,14 +351,16 @@ private class ChipSessions(
             metadata?.getText(MediaMetadata.METADATA_KEY_DISPLAY_TITLE)?.takeIf { it.isNotBlank() }
                 ?: metadata?.getText(MediaMetadata.METADATA_KEY_TITLE)
         val packageName = selected?.packageName
-        val icon = packageName?.let(::appIcon)
+        val icon = iconFor(packageName)
         postUi {
             if (closed) return@postUi
             hasTrack = !title.isNullOrBlank()
             chip?.let { view ->
-                view.iconView.setImageDrawable(icon)
-                view.titleView.text = title
-                view.contentDescription = title
+                if (view.iconView.drawable !== icon) view.iconView.setImageDrawable(icon)
+                if (!TextUtils.equals(view.titleView.text, title)) {
+                    view.titleView.text = title
+                    view.contentDescription = title
+                }
             }
             render()
             val playback = hasTrack to packageName
@@ -367,6 +371,14 @@ private class ChipSessions(
                 lastLoggedPlayback = playback
             }
         }
+    }
+
+    private fun iconFor(packageName: String?): Drawable? {
+        if (packageName != iconPackage) {
+            iconPackage = packageName
+            iconDrawable = packageName?.let(::appIcon)
+        }
+        return iconDrawable
     }
 
     private fun appIcon(packageName: String): Drawable? =
