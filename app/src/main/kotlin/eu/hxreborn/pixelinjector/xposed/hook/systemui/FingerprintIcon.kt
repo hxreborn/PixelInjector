@@ -58,6 +58,7 @@ private const val TRANSSION_OPTICAL_HELPER =
     "com.transsion.keyguard.biometricfunc.KeyguardFingerPrintOpticalHelper"
 private const val TRANSSION_FINGERPRINT_STATE =
     "com.transsion.aod.dreams.controller.FingerprintUIStateController"
+private const val TRANSSION_FEATURE_OPTION = "com.transsion.systemui.common.feature.FeatureOption"
 private const val OPLUS_ICON_VIEW =
     "com.oplus.systemui.biometrics.finger.udfps.OnScreenFingerprintIcon"
 private const val ACCENT_ATTR = "wallpaperTextColorAccent"
@@ -693,7 +694,7 @@ private class FingerprintBindings(
                             TRANSSION_FINGERPRINT_STATE,
                         ).requiredField("OPTICAL_FINGERPRINT")
                         .getBoolean(null)
-                }.getOrDefault(false)
+                }.getOrDefault(false) || transsionKeyguardStyle(cl)
             return DeviceEntryTarget(
                 iconView = view.requiredField("iconView"),
                 bgView = view.requiredField("bgView"),
@@ -710,6 +711,17 @@ private class FingerprintBindings(
                     },
             )
         }
+
+        // TranSystemUI X6885 BP2A.250605.031.A3
+        private fun transsionKeyguardStyle(cl: ClassLoader): Boolean =
+            resolving {
+                val delegate =
+                    cl
+                        .loadClass(TRANSSION_FEATURE_OPTION)
+                        .requiredField("isTrKeyguardStyleSupport\$delegate")
+                        .get(null)
+                delegate.javaClass.getMethod("getValue").invoke(delegate) == true
+            }.getOrDefault(false)
 
         // Android 14 SystemUI AP2A.240905.003
         private fun udfps(cl: ClassLoader): UdfpsTarget {
