@@ -45,6 +45,8 @@ private const val CAPTURE_BUFFER = "android.window.ScreenCapture\$ScreenshotHard
 private const val SAMSUNG_RESULT = "com.android.systemui.screenshot.sep.SemScreenshotResult"
 private const val MOTO_SESSION =
     "com.android.systemui.screenshot.MotoGlobalScreenshot\$DisplayScreenshotSession"
+private const val MOTO_EXTRA_DATA =
+    "com.android.internal.util.ScreenshotRequest\$ScreenshotExtraData"
 private const val MOTO_BITMAP_ARGUMENT = 0
 private const val MOTO_PREVIEW_ARGUMENT = 1
 private const val MOTO_PACKAGE_ARGUMENT = 3
@@ -337,9 +339,67 @@ private class MotoScreenshotBindings(
     }
 }
 
+private class MotoDataBindings(
+    val takeScreenshot: Method,
+    val context: Field,
+    val bitmap: Field,
+    val topComponent: Field,
+) {
+    companion object {
+        fun resolve(session: Class<*>): MotoDataBindings {
+            val data = session.classLoader!!.loadClass(DATA)
+            return MotoDataBindings(
+                takeScreenshot =
+                    session.requiredMethod(
+                        "takeScreenshot",
+                        data,
+                        Int::class.javaPrimitiveType,
+                        session.classLoader!!.loadClass(MOTO_EXTRA_DATA),
+                    ),
+                context = session.requiredField("mContext"),
+                bitmap = data.requiredField("bitmap", "mBitmap"),
+                topComponent = data.requiredField("topComponent", "mTopComponent"),
+            )
+        }
+    }
+}
+
+private fun XposedModule.installMotoDataPillShot(bindings: MotoDataBindings): Boolean {
+    Logger.info("resolved tweak=$TWEAK members=${bindings.takeScreenshot.signature()}")
+    hook(bindings.takeScreenshot).intercept { chain ->
+        if (!switch.enabled) return@intercept chain.proceed()
+        val shot = chain.getArg(0) ?: return@intercept chain.proceed()
+        if (chain.getArg(1) != TAKE_SCREENSHOT_FULLSCREEN) return@intercept chain.proceed()
+        try {
+            val source = bindings.bitmap.get(shot) as Bitmap?
+            val pkg = (bindings.topComponent.get(shot) as ComponentName?)?.packageName
+            if (source != null && pkg != null) {
+                if (shouldStamp(pkg)) {
+                    val context = bindings.context.get(chain.thisObject) as Context
+                    bindings.bitmap.set(shot, drawPill(context, label(context, pkg), source))
+                } else {
+                    Logger.info(
+                        "stamp skipped tweak=$TWEAK pkg=$pkg onlySelected=${onlySelected.enabled}",
+                    )
+                }
+            }
+        } catch (e: Exception) {
+            Logger.error("stamp failed tweak=$TWEAK path=motorola-data reason=${e.detail()}", e)
+        } catch (e: LinkageError) {
+            Logger.error("stamp failed tweak=$TWEAK path=motorola-data reason=${e.detail()}", e)
+        }
+        chain.proceed()
+    }
+    return true
+}
+
 private fun XposedModule.installMotoPillShot(session: Class<*>): Boolean {
     val bindings =
         resolving { MotoScreenshotBindings.resolve(session) }.getOrElse {
+            // Motorola edge 40 neo V1TMS35H.3-45-3-2-5 SystemUI
+            resolving { MotoDataBindings.resolve(session) }.getOrNull()?.let { data ->
+                return installMotoDataPillShot(data)
+            }
             Logger.error(
                 "target not found tweak=$TWEAK member=${it.member()} build=${Build.ID} reason=${it.reason()}",
             )
