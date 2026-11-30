@@ -95,6 +95,7 @@ fun ResultBadge(
     modifier: Modifier = Modifier,
     size: Dp = BadgeSize,
     iconSize: Dp = BadgeIconSize,
+    encoreDelayMillis: Long? = null,
 ) {
     val status = transition.targetState
     val scheme = MaterialTheme.colorScheme
@@ -116,6 +117,11 @@ fun ResultBadge(
             val rest = status.restIndex
             step = ((step - rest).toFloat() / ring.size).roundToInt() * ring.size + rest
         }
+    }
+    LaunchedEffect(encoreDelayMillis) {
+        val wait = encoreDelayMillis ?: return@LaunchedEffect
+        delay(wait)
+        step += ring.size
     }
     val morphSpec = MaterialTheme.motionScheme.slowSpatialSpec<Float>()
     val settleSpec = MaterialTheme.motionScheme.defaultSpatialSpec<Float>()

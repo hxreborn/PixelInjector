@@ -41,6 +41,7 @@ import kotlin.time.Duration.Companion.seconds
 
 private val Tick = 1.seconds
 private val SlowAfter = 30.seconds
+private const val ENCORE_STAGGER_MILLIS = 60L
 private val ResultIconSize = 40.dp
 private val ResultStartPadding = 8.dp
 private val ResultEndPadding = 12.dp
@@ -79,7 +80,11 @@ fun ProgressSheet(
         onClose = onClose,
     ) {
         run.rows.forEachIndexed { index, row ->
-            ResultTile(row, tileShape(run.rows.size, index))
+            ResultTile(
+                row = row,
+                shape = tileShape(run.rows.size, index),
+                encoreDelayMillis = if (run.succeeded) index * ENCORE_STAGGER_MILLIS else null,
+            )
         }
     }
 }
@@ -98,6 +103,7 @@ internal fun ButtonLabel(
 private fun ResultTile(
     row: ReloadRow,
     shape: RoundedCornerShape,
+    encoreDelayMillis: Long?,
 ) {
     val scheme = MaterialTheme.colorScheme
     val tone = toneOf(row.status)
@@ -120,7 +126,9 @@ private fun ResultTile(
             else -> "pid=$pid ${row.message ?: "old module refused"}"
         }
     Tile(shape = shape, startPadding = ResultStartPadding, endPadding = ResultEndPadding) {
-        Box(Modifier.size(ResultIconSize), contentAlignment = Alignment.Center) { ResultBadge(transition) }
+        Box(Modifier.size(ResultIconSize), contentAlignment = Alignment.Center) {
+            ResultBadge(transition, encoreDelayMillis = encoreDelayMillis)
+        }
         Column(Modifier.weight(1f)) {
             Text(processNameForDisplay(row.target.processName), style = AppText.tileTitle)
             Text(supporting, style = AppText.meta, color = toneColor(tone, scheme.onSurfaceVariant))
