@@ -4,7 +4,7 @@ import android.content.ClipData
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
-import androidx.compose.animation.Animatable
+import androidx.compose.animation.core.Animatable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -64,7 +64,10 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawOutline
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
@@ -528,20 +531,24 @@ private fun PrefRow(
 ) {
     val base = MaterialTheme.colorScheme.surfaceContainer
     val highlight = MaterialTheme.colorScheme.tertiaryContainer
-    val color = remember { Animatable(base) }
-    val flashSpec = MaterialTheme.motionScheme.slowEffectsSpec<Color>()
-    LaunchedEffect(flashToken, base) {
+    val flash = remember { Animatable(0f) }
+    val flashSpec = MaterialTheme.motionScheme.slowEffectsSpec<Float>()
+    LaunchedEffect(flashToken) {
         if (flashDelay < 0) {
-            color.snapTo(base)
+            flash.snapTo(0f)
             return@LaunchedEffect
         }
         delay(flashDelay * FLASH_STAGGER_MS)
-        color.animateTo(highlight, flashSpec)
-        color.animateTo(base, flashSpec)
+        flash.animateTo(1f, flashSpec)
+        flash.animateTo(0f, flashSpec)
     }
     Tile(
         shape = shape,
-        color = color.value,
+        color = Color.Transparent,
+        modifier =
+            Modifier.drawBehind {
+                drawOutline(shape.createOutline(size, layoutDirection, this), lerp(base, highlight, flash.value))
+            },
         endPadding = RowEndPadding,
         onClick = onClick,
     ) {
