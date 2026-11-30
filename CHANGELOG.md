@@ -1,3 +1,42 @@
+## [1.34.0](https://github.com/hxreborn/PixelInjector/compare/v1.33.1...v1.34.0) (2026-11-30)
+
+### Features
+
+* **reload:** choose between hot reload on toggle and tap to apply ([8f831a1](https://github.com/hxreborn/PixelInjector/commit/8f831a132c612ee9d0b617563ccde2acf957e2b7))
+* **reload:** hot reload changed targets after a short idle ([4be1979](https://github.com/hxreborn/PixelInjector/commit/4be19798efdf962b74359da74b9a10dc9b208406))
+* **reload:** turn every badge once after a clean hot reload ([41e7ccd](https://github.com/hxreborn/PixelInjector/commit/41e7ccd9f584c1bec982777b1ad6f6cc21bddbaf))
+* **report:** settle a result badge on the sent report sheet ([2445fba](https://github.com/hxreborn/PixelInjector/commit/2445fba4ffa249fbb862aad0c7904ad89e9cf6b3))
+* **tweak:** add HideDndIcon for the Android 17 status bar ([6b1c0d3](https://github.com/hxreborn/PixelInjector/commit/6b1c0d3a51501427ec999f6f5164f19adaa1d937))
+* **tweak:** restore System UI Tuner icon switches on Android 17 ([b26d5cf](https://github.com/hxreborn/PixelInjector/commit/b26d5cf2830217607ce5e026ea940b4ae518a8bd))
+* **ui:** fade the top edge of the log and changelog lists ([be23c60](https://github.com/hxreborn/PixelInjector/commit/be23c6060fa4da2b2a2c3a81888528981ddc1b16))
+* **ui:** morph the About cookie on tap ([80fb739](https://github.com/hxreborn/PixelInjector/commit/80fb739888a187c506de7f742855caeda54452d0))
+* **ui:** pop the tweak symbol on switch on ([1493d2e](https://github.com/hxreborn/PixelInjector/commit/1493d2e921c9f8c6069a49792ef03c866c805d8d))
+* **update:** sweep a sheen once across the update card ([c896fa7](https://github.com/hxreborn/PixelInjector/commit/c896fa77b91970c923d27c11810b2ec0ef434a95))
+
+### Bug Fixes
+
+* **tweak:** detect FingerprintIcon Transsion keyguard style renderer ([1be4383](https://github.com/hxreborn/PixelInjector/commit/1be4383e4f8d75b14e11a251b3ff70a29997aba1)), closes [#99](https://github.com/hxreborn/PixelInjector/issues/99)
+* **tweak:** keep NowPlayingChip marquee running across playback ticks ([643322f](https://github.com/hxreborn/PixelInjector/commit/643322f43f175f5d5624ce6857b67e142eea8be6)), closes [#107](https://github.com/hxreborn/PixelInjector/issues/107)
+* **tweak:** resolve CrtScreenOff display state on Motorola Android 15 ([391b594](https://github.com/hxreborn/PixelInjector/commit/391b594fe51a5d1e9391489d1ca36018d1db72e1)), closes [#103](https://github.com/hxreborn/PixelInjector/issues/103)
+* **tweak:** stamp PillShot through ScreenshotData on newer Moto builds ([80185e0](https://github.com/hxreborn/PixelInjector/commit/80185e0d23e03724063c6f450682a2fd6806493a)), closes [#106](https://github.com/hxreborn/PixelInjector/issues/106)
+* **tweak:** warn on CrtScreenOff doze misses only when none installs ([5b41f20](https://github.com/hxreborn/PixelInjector/commit/5b41f2083c97b2ef2e2e21685f2e5ee4ccd59cea)), closes [#104](https://github.com/hxreborn/PixelInjector/issues/104)
+
+### Performance Improvements
+
+* **ui:** draw the Betterfox pref flash behind the tile ([7c6c9c0](https://github.com/hxreborn/PixelInjector/commit/7c6c9c0bf2c113330cb56cae6390efaa785005ef))
+* **ui:** fade the fingerprint preview circle in a graphics layer ([2b5b9bc](https://github.com/hxreborn/PixelInjector/commit/2b5b9bc5d3e759b07b788f07e111564a61bdb6bf))
+
+### Refactor
+
+* **reload:** extract RunSheet for reload and Betterfox runs ([180e37c](https://github.com/hxreborn/PixelInjector/commit/180e37cb7003dd6af80820a74cb8127ec53fe2f2))
+* **reload:** morph the result badge on slowSpatialSpec ([6f15570](https://github.com/hxreborn/PixelInjector/commit/6f1557064eecc4a20d468ef21d1e1600e27912a8))
+* **ui:** color the reload count without a graphics layer ([5fd07e5](https://github.com/hxreborn/PixelInjector/commit/5fd07e5add53da4b89c7f97f933e2294d4889fe0))
+* **ui:** derive the custom color editor visibility from the pref ([f0aaee7](https://github.com/hxreborn/PixelInjector/commit/f0aaee73024326c03af295ad7de8985eff88a53d))
+* **ui:** move the badge polygon morph into PolygonRing ([a1c43c4](https://github.com/hxreborn/PixelInjector/commit/a1c43c464c8b4e0a40bceee04ea45ff905a7f61a))
+* **ui:** rename AppIcon.kt to AppGlyph.kt ([8cc5517](https://github.com/hxreborn/PixelInjector/commit/8cc5517f1862cdab98e6def1ffc722dc098eda8c))
+* **ui:** share motion scheme transition pairs in Motion.kt ([918f06a](https://github.com/hxreborn/PixelInjector/commit/918f06a9e2b231a958d7df20b51c2698f95b54df))
+* **update:** return the sheen as a graphics layer block ([18a7fdc](https://github.com/hxreborn/PixelInjector/commit/18a7fdc8e12f9abe0f7cbf0d6a05d15a9d3130d6))
+
 ## [1.33.1](https://github.com/hxreborn/PixelInjector/compare/v1.33.0...v1.33.1) (2026-11-28)
 
 ### Bug Fixes
