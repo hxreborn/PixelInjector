@@ -11,9 +11,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.GraphicsLayerScope
 import androidx.compose.ui.graphics.asComposeRenderEffect
-import androidx.compose.ui.graphics.graphicsLayer
 
 private const val SHEEN_AGSL = """
 uniform shader content;
@@ -32,7 +31,7 @@ half4 main(float2 coord) {
 """
 
 @Composable
-fun rememberSheenOnce(): Modifier {
+fun rememberSheenLayer(): GraphicsLayerScope.() -> Unit {
     var played by rememberSaveable { mutableStateOf(false) }
     val progress = remember { Animatable(if (played) 1f else 0f) }
     val sweep = MaterialTheme.motionScheme.slowEffectsSpec<Float>()
@@ -42,7 +41,7 @@ fun rememberSheenOnce(): Modifier {
         played = true
     }
     val shader = remember { RuntimeShader(SHEEN_AGSL) }
-    return Modifier.graphicsLayer {
+    return {
         val swept = progress.value
         renderEffect =
             if (swept < 1f) {

@@ -35,6 +35,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -45,7 +46,7 @@ import eu.hxreborn.pixelinjector.R
 import eu.hxreborn.pixelinjector.support.Release
 import eu.hxreborn.pixelinjector.support.SentReport
 import eu.hxreborn.pixelinjector.ui.theme.AppText
-import eu.hxreborn.pixelinjector.ui.util.rememberSheenOnce
+import eu.hxreborn.pixelinjector.ui.util.rememberSheenLayer
 
 private val FixMarkIndent = 14.dp
 private const val SHORT_ID_LENGTH = 8
@@ -75,7 +76,7 @@ fun UpdateCard(
         shape = MaterialTheme.shapes.largeIncreased,
         color = scheme.primaryContainer,
         contentColor = scheme.onPrimaryContainer,
-        modifier = Modifier.fillMaxWidth().then(rememberSheenOnce()),
+        modifier = Modifier.fillMaxWidth().graphicsLayer(rememberSheenLayer()),
     ) {
         Column(
             Modifier.padding(horizontal = CardHorizontalPadding, vertical = CardVerticalPadding),
