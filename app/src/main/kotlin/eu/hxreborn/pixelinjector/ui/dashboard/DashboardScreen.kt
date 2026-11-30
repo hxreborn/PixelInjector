@@ -692,7 +692,7 @@ private fun Toolbar(
                         Text(
                             reloadCount.toString(),
                             style = AppText.buttonCount,
-                            modifier = Modifier.graphicsLayer { alpha = RELOAD_COUNT_ALPHA },
+                            color = LocalContentColor.current.copy(alpha = RELOAD_COUNT_ALPHA),
                         )
                     }
                 }
