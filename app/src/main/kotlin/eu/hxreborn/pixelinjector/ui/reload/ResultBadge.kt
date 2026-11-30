@@ -93,6 +93,8 @@ private fun badgeIcon(status: ReloadStatus?): ImageVector? =
 fun ResultBadge(
     transition: Transition<ReloadStatus?>,
     modifier: Modifier = Modifier,
+    size: Dp = BadgeSize,
+    iconSize: Dp = BadgeIconSize,
 ) {
     val status = transition.targetState
     val scheme = MaterialTheme.colorScheme
@@ -124,7 +126,7 @@ fun ResultBadge(
     ) { it.toFloat() }
 
     Box(
-        modifier = modifier.size(BadgeSize).drawBehind { ring.draw(this, progress, accent, STEP_TURN_DEGREES) },
+        modifier = modifier.size(size).drawBehind { ring.draw(this, progress, accent, STEP_TURN_DEGREES) },
         contentAlignment = Alignment.Center,
     ) {
         val fadeSpec = MaterialTheme.motionScheme.fastEffectsSpec<Float>()
@@ -136,7 +138,7 @@ fun ResultBadge(
             },
             contentKey = ::badgeIcon,
         ) { target ->
-            badgeIcon(target)?.let { Icon(it, contentDescription = null, tint = onAccent, modifier = Modifier.size(BadgeIconSize)) }
+            badgeIcon(target)?.let { Icon(it, contentDescription = null, tint = onAccent, modifier = Modifier.size(iconSize)) }
         }
     }
 }

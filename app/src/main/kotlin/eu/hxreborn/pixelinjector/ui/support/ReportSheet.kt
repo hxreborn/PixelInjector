@@ -55,13 +55,11 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.LocalContentColor
-import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -651,6 +649,12 @@ private fun SentContent(
     onViewReports: () -> Unit,
     onClose: () -> Unit,
 ) {
+    val haptic = LocalHapticFeedback.current
+    var badgeStatus by remember { mutableStateOf(ReloadStatus.RELOADING) }
+    LaunchedEffect(Unit) {
+        badgeStatus = ReloadStatus.SUCCEEDED
+        haptic.performHapticFeedback(HapticFeedbackType.Confirm)
+    }
     Column(
         Modifier.verticalScroll(rememberScrollState()).padding(start = SheetPadding, end = SheetPadding, bottom = 20.dp),
         verticalArrangement = Arrangement.spacedBy(20.dp),
@@ -660,16 +664,11 @@ private fun SentContent(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Surface(
-                shape = MaterialShapes.Cookie9Sided.toShape(),
-                color = MaterialTheme.colorScheme.primaryContainer,
-                contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                modifier = Modifier.size(ResultShapeSize),
-            ) {
-                Box(
-                    contentAlignment = Alignment.Center,
-                ) { Icon(Icons.Outlined.Check, contentDescription = null, modifier = Modifier.size(ResultIconSize)) }
-            }
+            ResultBadge(
+                transition = updateTransition(targetState = badgeStatus, label = "sent"),
+                size = ResultShapeSize,
+                iconSize = ResultIconSize,
+            )
             Text(stringResource(R.string.report_sent), style = MaterialTheme.typography.headlineSmallEmphasized)
             Text(
                 stringResource(R.string.report_sent_body),
