@@ -27,6 +27,7 @@ import eu.hxreborn.pixelinjector.xposed.hook.systemui.emptyShade
 import eu.hxreborn.pixelinjector.xposed.hook.systemui.expandNotifications
 import eu.hxreborn.pixelinjector.xposed.hook.systemui.fingerprintIcon
 import eu.hxreborn.pixelinjector.xposed.hook.systemui.headsUpDuration
+import eu.hxreborn.pixelinjector.xposed.hook.systemui.hideDndIcon
 import eu.hxreborn.pixelinjector.xposed.hook.systemui.hideShortcutCircles
 import eu.hxreborn.pixelinjector.xposed.hook.systemui.nowPlayingChip
 import eu.hxreborn.pixelinjector.xposed.hook.systemui.ongoingNoDismiss
@@ -43,6 +44,7 @@ internal val tweaks: List<Tweak> =
         emptyShade,
         expandNotifications,
         ongoingNoDismiss,
+        hideDndIcon,
         headsUpDuration,
         chargingDetails,
         downloadChip,

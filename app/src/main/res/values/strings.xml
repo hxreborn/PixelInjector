@@ -33,6 +33,8 @@
     <string name="tweak_expand_notifications_desc">Opens notifications expanded</string>
     <string name="tweak_ongoing_no_dismiss">Pin ongoing notifications</string>
     <string name="tweak_ongoing_no_dismiss_desc">Stops swiping away ongoing notifications like media and VPN</string>
+    <string name="tweak_hide_dnd_icon">Hide Do Not Disturb icon</string>
+    <string name="tweak_hide_dnd_icon_desc">Removes the Modes icon from the status bar on Android 17 while Do Not Disturb is on</string>
     <string name="tweak_charging_details">Charging details</string>
     <string name="tweak_charging_details_desc">Adds watts volts amps and battery temperature under the lock screen charging text</string>
     <string name="tweak_download_chip">Download chip</string>

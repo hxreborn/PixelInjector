@@ -12,6 +12,7 @@ import androidx.compose.material.icons.outlined.Code
 import androidx.compose.material.icons.outlined.ContentPaste
 import androidx.compose.material.icons.outlined.DarkMode
 import androidx.compose.material.icons.outlined.Devices
+import androidx.compose.material.icons.outlined.DoNotDisturbOff
 import androidx.compose.material.icons.outlined.Download
 import androidx.compose.material.icons.outlined.EditNotifications
 import androidx.compose.material.icons.outlined.Fingerprint
@@ -156,6 +157,14 @@ val tweakUis: List<TweakUi> =
             R.string.tweak_ongoing_no_dismiss,
             R.string.tweak_ongoing_no_dismiss_desc,
             TweakGroup.SYSTEM_UI,
+        ),
+        TweakUi(
+            "HideDndIcon",
+            Prefs.HIDE_DND_ICON,
+            R.string.tweak_hide_dnd_icon,
+            R.string.tweak_hide_dnd_icon_desc,
+            TweakGroup.SYSTEM_UI,
+            minSdk = Build.VERSION_CODES.CINNAMON_BUN,
         ),
         TweakUi(
             "ChargingDetails",
@@ -379,6 +388,7 @@ private val tweakSymbols: Map<String, ImageVector> =
         "EmptyShade" to Icons.Outlined.EditNotifications,
         "ExpandNotifications" to Icons.Outlined.UnfoldMore,
         "OngoingNoDismiss" to Icons.Outlined.PushPin,
+        "HideDndIcon" to Icons.Outlined.DoNotDisturbOff,
         "HeadsUpDuration" to Icons.Outlined.Timer,
         "FingerprintIcon" to Icons.Outlined.Fingerprint,
         "HideShortcutCircles" to Icons.Outlined.HideSource,
