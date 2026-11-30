@@ -45,6 +45,7 @@ import eu.hxreborn.pixelinjector.R
 import eu.hxreborn.pixelinjector.support.Release
 import eu.hxreborn.pixelinjector.support.SentReport
 import eu.hxreborn.pixelinjector.ui.theme.AppText
+import eu.hxreborn.pixelinjector.ui.util.rememberSheenOnce
 
 private val FixMarkIndent = 14.dp
 private const val SHORT_ID_LENGTH = 8
@@ -74,7 +75,7 @@ fun UpdateCard(
         shape = MaterialTheme.shapes.largeIncreased,
         color = scheme.primaryContainer,
         contentColor = scheme.onPrimaryContainer,
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier.fillMaxWidth().then(rememberSheenOnce()),
     ) {
         Column(
             Modifier.padding(horizontal = CardHorizontalPadding, vertical = CardVerticalPadding),
