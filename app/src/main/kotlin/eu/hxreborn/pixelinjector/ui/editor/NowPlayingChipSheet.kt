@@ -321,10 +321,10 @@ private fun ChipColorTile(
     val presets = presetColors()
     val isCustom = !follows && color !in presets
     val customSeed = if (isCustom) color else MaterialTheme.colorScheme.primary.toArgb()
-    var customEditorOpen by rememberSaveable { mutableStateOf(isCustom) }
-    LaunchedEffect(follows) { if (follows) customEditorOpen = false }
+    var customEditorRequested by rememberSaveable { mutableStateOf(isCustom) }
+    val customEditorOpen = customEditorRequested && !follows
     val choose = { chosen: Int ->
-        customEditorOpen = false
+        customEditorRequested = false
         onDraftChange(chosen)
         onColorChange(chosen)
     }
@@ -342,7 +342,7 @@ private fun ChipColorTile(
                 ColorSwatch(
                     fill = followsStatusBarFill,
                     description = stringResource(R.string.now_playing_chip_color_follows),
-                    selected = follows && !customEditorOpen,
+                    selected = follows,
                     onClick = { choose(Prefs.NOW_PLAYING_COLOR_FOLLOWS_STATUS_BAR) },
                 )
                 presets.forEach { preset ->
@@ -359,7 +359,7 @@ private fun ChipColorTile(
                     selected = customEditorOpen || isCustom,
                     onClick = {
                         choose(customSeed)
-                        customEditorOpen = true
+                        customEditorRequested = true
                     },
                 )
             }
