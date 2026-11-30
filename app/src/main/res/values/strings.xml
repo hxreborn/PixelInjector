@@ -277,6 +277,9 @@
     <string name="hide_unavailable_summary">Hides failed and missing tweaks</string>
     <string name="show_packages">Show package names</string>
     <string name="show_packages_summary">Adds the hooked package to each section header</string>
+    <string name="reload_on_toggle">Hot reload on toggle</string>
+    <string name="reload_on_toggle_on">Each switch hot reloads its process. Hot reload reloads every running target</string>
+    <string name="reload_on_toggle_off">Switches add their process to the Hot reload count. Tap it to apply</string>
     <string name="settings_about">About</string>
     <string name="settings_framework">Framework</string>
     <string name="settings_update_badge">Settings. An update is available</string>

@@ -31,6 +31,9 @@ class App :
     private val _showPackages = MutableStateFlow(false)
     val showPackages: StateFlow<Boolean> = _showPackages.asStateFlow()
 
+    private val _reloadOnToggle = MutableStateFlow(true)
+    val reloadOnToggle: StateFlow<Boolean> = _reloadOnToggle.asStateFlow()
+
     private val _useSystemFont = MutableStateFlow(false)
     val useSystemFont: StateFlow<Boolean> = _useSystemFont.asStateFlow()
 
@@ -62,6 +65,7 @@ class App :
         _everBound.value = state.getBoolean(EVER_BOUND, false)
         _hideUnavailable.value = state.getBoolean(HIDE_UNAVAILABLE, false)
         _showPackages.value = state.getBoolean(SHOW_PACKAGES, false)
+        _reloadOnToggle.value = state.getBoolean(RELOAD_ON_TOGGLE, true)
         _useSystemFont.value = state.getBoolean(USE_SYSTEM_FONT, false)
         _dateStyle.value =
             DateStyle.entries.firstOrNull { it.name == state.getString(DATE_STYLE, null) }
@@ -94,6 +98,11 @@ class App :
         _showPackages.value = show
     }
 
+    fun setReloadOnToggle(enabled: Boolean) {
+        state.edit { putBoolean(RELOAD_ON_TOGGLE, enabled) }
+        _reloadOnToggle.value = enabled
+    }
+
     fun setUseSystemFont(enabled: Boolean) {
         state.edit { putBoolean(USE_SYSTEM_FONT, enabled) }
         _useSystemFont.value = enabled
@@ -114,6 +123,7 @@ class App :
         private const val EVER_BOUND = "everBound"
         private const val HIDE_UNAVAILABLE = "hideUnavailable"
         private const val SHOW_PACKAGES = "showPackages"
+        private const val RELOAD_ON_TOGGLE = "reloadOnToggle"
         private const val USE_SYSTEM_FONT = "useSystemFont"
         private const val DATE_STYLE = "dateStyle"
         private const val SHELL_TIMEOUT_SECONDS = 10L

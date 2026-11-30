@@ -277,6 +277,9 @@
     <string name="hide_unavailable_summary">Menyembunyikan tweak yang gagal dan hilang</string>
     <string name="show_packages">Tampilkan nama paket</string>
     <string name="show_packages_summary">Menambahkan paket yang di-hook ke setiap tajuk bagian</string>
+    <string name="reload_on_toggle">Hot reload saat diubah</string>
+    <string name="reload_on_toggle_on">Setiap sakelar memuat ulang prosesnya. Hot reload memuat ulang semua target yang berjalan</string>
+    <string name="reload_on_toggle_off">Sakelar menambah prosesnya ke hitungan Hot reload. Ketuk untuk menerapkan</string>
     <string name="settings_about">Tentang</string>
     <string name="settings_framework">Framework</string>
     <string name="settings_update_badge">Setelan. Pembaruan tersedia</string>

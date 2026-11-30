@@ -121,7 +121,7 @@ fun AppNavHost(
     val prefs by viewModel.prefs.collectAsStateWithLifecycle()
     val targets by viewModel.reloadTargets.collectAsStateWithLifecycle()
     val run by viewModel.reload.collectAsStateWithLifecycle()
-    val reloadCountdown by viewModel.reloadCountdown.collectAsStateWithLifecycle()
+    val reloadOnToggle by viewModel.reloadOnToggle.collectAsStateWithLifecycle()
     val moduleLog by viewModel.moduleLog.collectAsStateWithLifecycle()
     val launcherApps by viewModel.launcherApps.collectAsStateWithLifecycle()
     val betterfox by viewModel.betterfox.screen.collectAsStateWithLifecycle()
@@ -195,7 +195,11 @@ fun AppNavHost(
                 },
                 onOpen = { push(it) },
                 onHotReload = {
-                    if (viewModel.reloadCount.value > 0) viewModel.hotReloadPending() else backStack.add(Destination.Targets)
+                    when {
+                        viewModel.reloadOnToggle.value -> viewModel.hotReloadAll()
+                        viewModel.reloadCount.value > 0 -> viewModel.hotReloadPending()
+                        else -> backStack.add(Destination.Targets)
+                    }
                 },
                 onRetryUpdateReload = viewModel::retryUpdateReload,
                 onToggleTargets = {
@@ -245,7 +249,6 @@ fun AppNavHost(
                         hideUnavailable = hideUnavailable,
                         showPackages = showPackages,
                         actions = actions,
-                        reloadCountdown = reloadCountdown,
                         quietReloading = run?.let { it.quiet && !it.done } == true,
                     )
                     run?.let { current ->
@@ -501,6 +504,7 @@ fun AppNavHost(
                             notificationRequestUnsuccessful && notificationAccess == UpdateNotificationAccess.AppBlocked,
                         hideUnavailable = hideUnavailable,
                         showPackages = showPackages,
+                        reloadOnToggle = reloadOnToggle,
                         dateStyle = dateStyle,
                         useSystemFont = useSystemFont,
                         actions =
@@ -544,6 +548,7 @@ fun AppNavHost(
                                 },
                                 onHideUnavailable = viewModel::setHideUnavailable,
                                 onShowPackages = viewModel::setShowPackages,
+                                onReloadOnToggle = viewModel::setReloadOnToggle,
                                 onModuleLog = {
                                     push(Destination.ModuleLog)
                                 },

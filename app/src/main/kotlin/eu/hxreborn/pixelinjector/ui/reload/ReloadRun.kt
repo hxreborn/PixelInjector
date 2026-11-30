@@ -34,11 +34,6 @@ data class ReloadRun(
     val current: Int get() = rows.indexOfFirst { it.pending }.let { if (it < 0) finished else it + 1 }
 }
 
-data class ReloadCountdown(
-    val startedAt: Long,
-    val endsAt: Long,
-)
-
 fun toneOf(status: ReloadStatus?): Tone =
     when (status) {
         ReloadStatus.SUCCEEDED -> Tone.OK

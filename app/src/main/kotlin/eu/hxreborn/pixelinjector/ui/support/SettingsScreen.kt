@@ -157,6 +157,7 @@ class SettingsActions(
     val onOpenNotificationSettings: () -> Unit,
     val onHideUnavailable: (Boolean) -> Unit,
     val onShowPackages: (Boolean) -> Unit,
+    val onReloadOnToggle: (Boolean) -> Unit,
     val onModuleLog: () -> Unit,
     val onUseSystemFont: (Boolean) -> Unit,
     val onDateFormat: () -> Unit,
@@ -180,6 +181,7 @@ fun SettingsScreen(
     showAppNotificationSettings: Boolean,
     hideUnavailable: Boolean,
     showPackages: Boolean,
+    reloadOnToggle: Boolean,
     dateStyle: DateStyle,
     useSystemFont: Boolean,
     actions: SettingsActions,
@@ -249,7 +251,7 @@ fun SettingsScreen(
                 }
             }
             Spacer(Modifier.height(SectionGap))
-            Group(stringResource(R.string.settings_dashboard), 3) { index, shape ->
+            Group(stringResource(R.string.settings_dashboard), 4) { index, shape ->
                 when (index) {
                     0 -> {
                         SwitchTile(
@@ -270,6 +272,19 @@ fun SettingsScreen(
                             stringResource(R.string.show_packages_summary),
                             showPackages,
                             actions.onShowPackages,
+                        )
+                    }
+
+                    2 -> {
+                        SwitchTile(
+                            shape,
+                            Icons.Outlined.Refresh,
+                            stringResource(R.string.reload_on_toggle),
+                            stringResource(
+                                if (reloadOnToggle) R.string.reload_on_toggle_on else R.string.reload_on_toggle_off,
+                            ),
+                            reloadOnToggle,
+                            actions.onReloadOnToggle,
                         )
                     }
 

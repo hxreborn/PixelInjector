@@ -66,7 +66,6 @@ import eu.hxreborn.pixelinjector.ui.navigation.TestNavigation
 import eu.hxreborn.pixelinjector.ui.navigation.testBetterfoxCommand
 import eu.hxreborn.pixelinjector.ui.navigation.testNavigation
 import eu.hxreborn.pixelinjector.ui.reload.HotReloadRunner
-import eu.hxreborn.pixelinjector.ui.reload.ReloadCountdown
 import eu.hxreborn.pixelinjector.ui.reload.ReloadRun
 import eu.hxreborn.pixelinjector.ui.support.ReportPhase
 import eu.hxreborn.pixelinjector.ui.support.SupportState
@@ -106,7 +105,7 @@ import java.io.FileOutputStream
 
 private const val TEST_NAVIGATION_INTENT = "testNavigationIntent"
 private const val SYSTEM_PROCESS = "system"
-private const val AUTO_RELOAD_DELAY_MS = 3_000L
+private const val AUTO_RELOAD_DELAY_MS = 1_000L
 private const val FINGERPRINT_IMAGE_PX = 512
 private val fixedPackages =
     mapOf(
@@ -184,6 +183,10 @@ class MainViewModel(
 
     fun setShowPackages(show: Boolean) = app.setShowPackages(show)
 
+    val reloadOnToggle: StateFlow<Boolean> = app.reloadOnToggle
+
+    fun setReloadOnToggle(enabled: Boolean) = app.setReloadOnToggle(enabled)
+
     val useSystemFont: StateFlow<Boolean> = app.useSystemFont
 
     fun setUseSystemFont(enabled: Boolean) = app.setUseSystemFont(enabled)
@@ -223,8 +226,6 @@ class MainViewModel(
         combine(reloadTargets, pendingTargets) { list, pending -> list.needingReload(pending).size }
             .stateIn(viewModelScope, SharingStarted.Eagerly, 0)
 
-    private val _reloadCountdown = MutableStateFlow<ReloadCountdown?>(null)
-    val reloadCountdown: StateFlow<ReloadCountdown?> = _reloadCountdown.asStateFlow()
     private var autoReloadJob: Job? = null
 
     val reload: StateFlow<ReloadRun?> = reloadRunner.state
@@ -684,12 +685,12 @@ class MainViewModel(
 
     fun hotReloadPending() {
         autoReloadJob?.cancel()
-        _reloadCountdown.value = null
         viewModelScope.launch { startPendingReload(quiet = false) }
     }
 
+    fun hotReloadAll() = hotReload(reloadTargets.value)
+
     private suspend fun startPendingReload(quiet: Boolean) {
-        _reloadCountdown.value = null
         val service = app.service.value ?: return
         val running = withContext(Dispatchers.IO) { readTargets(service) } ?: return
         targets.value = running
@@ -700,9 +701,8 @@ class MainViewModel(
     private fun markPending(changed: Set<Target>) {
         if (changed.isEmpty()) return
         pendingTargets.update { it + changed }
+        if (!reloadOnToggle.value) return
         autoReloadJob?.cancel()
-        val startedAt = System.currentTimeMillis()
-        _reloadCountdown.value = ReloadCountdown(startedAt, startedAt + AUTO_RELOAD_DELAY_MS)
         autoReloadJob =
             viewModelScope.launch {
                 delay(AUTO_RELOAD_DELAY_MS)

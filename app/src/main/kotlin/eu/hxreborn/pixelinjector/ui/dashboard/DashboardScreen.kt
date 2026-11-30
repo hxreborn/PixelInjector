@@ -2,10 +2,7 @@ package eu.hxreborn.pixelinjector.ui.dashboard
 
 import android.icu.text.ListFormatter
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.tween
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -122,7 +119,6 @@ import eu.hxreborn.pixelinjector.ui.component.versionLabel
 import eu.hxreborn.pixelinjector.ui.log.isRootSleepFailure
 import eu.hxreborn.pixelinjector.ui.log.processKey
 import eu.hxreborn.pixelinjector.ui.navigation.Destination
-import eu.hxreborn.pixelinjector.ui.reload.ReloadCountdown
 import eu.hxreborn.pixelinjector.ui.support.SupportState
 import eu.hxreborn.pixelinjector.ui.support.UpdateCard
 import eu.hxreborn.pixelinjector.ui.theme.AppText
@@ -153,7 +149,6 @@ private val LeadingButtonPadding = PaddingValues(start = 16.dp, end = 20.dp)
 private val ReportButtonInset = (-12).dp
 private const val CHEVRON_OPEN_ROTATION = 180f
 private const val RELOAD_COUNT_ALPHA = 0.85f
-private const val RELOAD_RING_TRACK_ALPHA = 0.3f
 private val ReloadRingStroke = 2.dp
 
 private class Section(
@@ -263,7 +258,6 @@ fun DashboardScreen(
     showPackages: Boolean,
     actions: DashboardActions,
     modifier: Modifier = Modifier,
-    reloadCountdown: ReloadCountdown? = null,
     quietReloading: Boolean = false,
 ) {
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
@@ -391,7 +385,6 @@ fun DashboardScreen(
             Toolbar(
                 bound = state.bound,
                 reloadCount = state.reloadCount,
-                reloadCountdown = reloadCountdown,
                 quietReloading = quietReloading,
                 targetsOpen = targetsOpen,
                 onOpenSettings = actions.onOpenSettings,
@@ -666,7 +659,6 @@ private fun LinkTile(
 private fun Toolbar(
     bound: Boolean,
     reloadCount: Int,
-    reloadCountdown: ReloadCountdown?,
     quietReloading: Boolean,
     targetsOpen: Boolean,
     onOpenSettings: () -> Unit,
@@ -696,7 +688,7 @@ private fun Toolbar(
                     modifier = Modifier.height(ToolbarButtonSize),
                     contentPadding = LeadingButtonPadding,
                 ) {
-                    ReloadIcon(reloadCountdown, quietReloading)
+                    ReloadIcon(quietReloading)
                     Spacer(Modifier.width(ButtonDefaults.IconSpacing))
                     Text(stringResource(R.string.reload), style = AppText.button)
                     if (reloadCount > 0) {
@@ -733,38 +725,12 @@ private fun Toolbar(
 }
 
 @Composable
-private fun ReloadIcon(
-    countdown: ReloadCountdown?,
-    reloading: Boolean,
-) {
-    val color = LocalContentColor.current
+private fun ReloadIcon(reloading: Boolean) {
     val modifier = Modifier.size(ButtonDefaults.IconSize)
-    when {
-        reloading -> {
-            CircularProgressIndicator(modifier = modifier, color = color, strokeWidth = ReloadRingStroke)
-        }
-
-        countdown != null -> {
-            val progress = remember(countdown) { Animatable(0f) }
-            LaunchedEffect(countdown) {
-                val total = (countdown.endsAt - countdown.startedAt).coerceAtLeast(1L)
-                val left = (countdown.endsAt - System.currentTimeMillis()).coerceIn(0L, total)
-                progress.snapTo(1f - left.toFloat() / total)
-                progress.animateTo(1f, tween(left.toInt(), easing = LinearEasing))
-            }
-            CircularProgressIndicator(
-                progress = { progress.value },
-                modifier = modifier,
-                color = color,
-                trackColor = color.copy(alpha = RELOAD_RING_TRACK_ALPHA),
-                strokeWidth = ReloadRingStroke,
-                gapSize = 0.dp,
-            )
-        }
-
-        else -> {
-            Icon(Icons.Outlined.Refresh, contentDescription = null, modifier = modifier)
-        }
+    if (reloading) {
+        CircularProgressIndicator(modifier = modifier, color = LocalContentColor.current, strokeWidth = ReloadRingStroke)
+    } else {
+        Icon(Icons.Outlined.Refresh, contentDescription = null, modifier = modifier)
     }
 }
 
