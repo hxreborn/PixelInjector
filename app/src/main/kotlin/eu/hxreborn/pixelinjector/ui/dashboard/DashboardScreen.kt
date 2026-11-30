@@ -2,11 +2,8 @@ package eu.hxreborn.pixelinjector.ui.dashboard
 
 import android.icu.text.ListFormatter
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.expandVertically
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -122,6 +119,8 @@ import eu.hxreborn.pixelinjector.ui.navigation.Destination
 import eu.hxreborn.pixelinjector.ui.support.SupportState
 import eu.hxreborn.pixelinjector.ui.support.UpdateCard
 import eu.hxreborn.pixelinjector.ui.theme.AppText
+import eu.hxreborn.pixelinjector.ui.util.collapseOut
+import eu.hxreborn.pixelinjector.ui.util.expandIn
 import eu.hxreborn.pixelinjector.ui.util.verticalScrollbar
 import eu.hxreborn.pixelinjector.ui.viewmodel.UpdateNotice
 import eu.hxreborn.pixelinjector.ui.viewmodel.UpdateNoticeTarget
@@ -482,11 +481,8 @@ private fun LazyListScope.scope(
             ToggleTile(toggle, errors[toggle.errorKey], tweakSymbol(toggle.tweak.key), onToggle, onOpen, onReport)
             AnimatedVisibility(
                 visible = toggle.checked && row.children.isNotEmpty(),
-                enter =
-                    fadeIn(MaterialTheme.motionScheme.defaultEffectsSpec()) +
-                        expandVertically(MaterialTheme.motionScheme.defaultSpatialSpec()),
-                exit =
-                    fadeOut(MaterialTheme.motionScheme.fastEffectsSpec()) + shrinkVertically(MaterialTheme.motionScheme.fastSpatialSpec()),
+                enter = expandIn(),
+                exit = collapseOut(),
             ) {
                 Column(Modifier.padding(start = ChildStartPadding)) {
                     row.children.forEach { child ->

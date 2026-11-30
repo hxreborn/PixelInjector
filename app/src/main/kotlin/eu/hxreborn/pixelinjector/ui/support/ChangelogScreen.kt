@@ -1,10 +1,6 @@
 package eu.hxreborn.pixelinjector.ui.support
 
 import androidx.annotation.StringRes
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.scaleIn
-import androidx.compose.animation.scaleOut
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -91,6 +87,8 @@ import eu.hxreborn.pixelinjector.ui.component.readableGutter
 import eu.hxreborn.pixelinjector.ui.component.tileShape
 import eu.hxreborn.pixelinjector.ui.theme.AppText
 import eu.hxreborn.pixelinjector.ui.util.LocalDateStyle
+import eu.hxreborn.pixelinjector.ui.util.popIn
+import eu.hxreborn.pixelinjector.ui.util.popOut
 import eu.hxreborn.pixelinjector.ui.util.verticalScrollbar
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -181,8 +179,8 @@ fun ChangelogScreen(onBack: () -> Unit) {
             androidx.compose.animation.AnimatedVisibility(
                 visible = listState.canScrollBackward || listState.canScrollForward,
                 modifier = Modifier.align(Alignment.BottomEnd).padding(end = 16.dp, bottom = navBottom + 16.dp),
-                enter = fadeIn(MaterialTheme.motionScheme.defaultEffectsSpec()) + scaleIn(MaterialTheme.motionScheme.defaultSpatialSpec()),
-                exit = fadeOut(MaterialTheme.motionScheme.fastEffectsSpec()) + scaleOut(MaterialTheme.motionScheme.fastSpatialSpec()),
+                enter = popIn(),
+                exit = popOut(),
             ) {
                 SmallFloatingActionButton(
                     onClick = {

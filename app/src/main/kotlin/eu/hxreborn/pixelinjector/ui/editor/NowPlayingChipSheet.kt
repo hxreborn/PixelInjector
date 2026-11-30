@@ -71,6 +71,8 @@ import eu.hxreborn.pixelinjector.ui.component.SheetHeader
 import eu.hxreborn.pixelinjector.ui.component.Tile
 import eu.hxreborn.pixelinjector.ui.component.TileText
 import eu.hxreborn.pixelinjector.ui.theme.AppText
+import eu.hxreborn.pixelinjector.ui.util.collapseOut
+import eu.hxreborn.pixelinjector.ui.util.expandIn
 import kotlin.math.roundToInt
 import android.graphics.Color as PlatformColor
 
@@ -361,7 +363,7 @@ private fun ChipColorTile(
                     },
                 )
             }
-            AnimatedVisibility(customEditorOpen) {
+            AnimatedVisibility(customEditorOpen, enter = expandIn(), exit = collapseOut()) {
                 CustomColorEditor(
                     color = color,
                     onDraftChange = onDraftChange,

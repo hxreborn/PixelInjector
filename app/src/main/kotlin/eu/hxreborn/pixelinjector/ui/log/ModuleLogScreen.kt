@@ -2,10 +2,6 @@ package eu.hxreborn.pixelinjector.ui.log
 
 import android.content.ClipData
 import android.content.ClipboardManager
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.scaleIn
-import androidx.compose.animation.scaleOut
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.horizontalScroll
@@ -96,6 +92,8 @@ import eu.hxreborn.pixelinjector.R
 import eu.hxreborn.pixelinjector.ui.component.DetailScaffold
 import eu.hxreborn.pixelinjector.ui.component.processNameForDisplay
 import eu.hxreborn.pixelinjector.ui.theme.AppText
+import eu.hxreborn.pixelinjector.ui.util.popIn
+import eu.hxreborn.pixelinjector.ui.util.popOut
 import eu.hxreborn.pixelinjector.ui.util.verticalScrollbar
 import kotlinx.coroutines.launch
 
@@ -301,12 +299,8 @@ fun ModuleLogScreen(
                         androidx.compose.animation.AnimatedVisibility(
                             visible = showJump,
                             modifier = Modifier.align(Alignment.BottomEnd),
-                            enter =
-                                fadeIn(MaterialTheme.motionScheme.defaultEffectsSpec()) +
-                                    scaleIn(MaterialTheme.motionScheme.defaultSpatialSpec()),
-                            exit =
-                                fadeOut(MaterialTheme.motionScheme.fastEffectsSpec()) +
-                                    scaleOut(MaterialTheme.motionScheme.fastSpatialSpec()),
+                            enter = popIn(),
+                            exit = popOut(),
                         ) {
                             Row(
                                 Modifier.padding(12.dp),

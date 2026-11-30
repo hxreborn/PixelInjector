@@ -4,15 +4,13 @@ import android.content.ClipData
 import android.content.ClipboardManager
 import android.os.Build
 import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.SizeTransform
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -87,15 +85,18 @@ import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.painterResource
@@ -113,7 +114,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
-import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import eu.hxreborn.pixelinjector.BuildConfig
 import eu.hxreborn.pixelinjector.R
@@ -136,6 +136,7 @@ import eu.hxreborn.pixelinjector.ui.component.tileShape
 import eu.hxreborn.pixelinjector.ui.theme.AppText
 import eu.hxreborn.pixelinjector.ui.util.DateStyle
 import eu.hxreborn.pixelinjector.ui.util.LocalDateStyle
+import eu.hxreborn.pixelinjector.ui.util.fadeResize
 import java.time.LocalDate
 
 private val ChevronSlot = 40.dp
@@ -541,13 +542,10 @@ private fun VersionTile(
                 failed -> VersionAction.Retry
                 else -> VersionAction.Check
             }
-        val fadeSpec = MaterialTheme.motionScheme.defaultEffectsSpec<Float>()
-        val sizeSpec = MaterialTheme.motionScheme.defaultSpatialSpec<IntSize>()
+        val actionResize = fadeResize()
         AnimatedContent(
             targetState = action,
-            transitionSpec = {
-                fadeIn(fadeSpec).togetherWith(fadeOut(fadeSpec)).using(SizeTransform(clip = false) { _, _ -> sizeSpec })
-            },
+            transitionSpec = { actionResize },
             contentAlignment = Alignment.CenterEnd,
             label = "version-action",
         ) { target ->

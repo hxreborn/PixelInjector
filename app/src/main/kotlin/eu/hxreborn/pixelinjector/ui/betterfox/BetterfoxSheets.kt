@@ -84,6 +84,7 @@ import eu.hxreborn.pixelinjector.ui.component.TileText
 import eu.hxreborn.pixelinjector.ui.component.tileShape
 import eu.hxreborn.pixelinjector.ui.theme.AppText
 import eu.hxreborn.pixelinjector.ui.util.LocalDateStyle
+import eu.hxreborn.pixelinjector.ui.util.fadeResize
 import java.time.ZoneId
 
 private val SheetGutter = 16.dp
@@ -319,8 +320,9 @@ private fun LoadingButton(
     enabled: Boolean,
     onClick: () -> Unit,
 ) {
+    val labelResize = fadeResize()
     Button(onClick = onClick, enabled = enabled && !busy, shapes = ButtonDefaults.shapes()) {
-        AnimatedContent(targetState = busy, label = "morph") { running ->
+        AnimatedContent(targetState = busy, transitionSpec = { labelResize }, label = "morph") { running ->
             if (running) {
                 LoadingIndicator(Modifier.size(ButtonDefaults.IconSize * 1.5f), color = MaterialTheme.colorScheme.onPrimary)
             } else {

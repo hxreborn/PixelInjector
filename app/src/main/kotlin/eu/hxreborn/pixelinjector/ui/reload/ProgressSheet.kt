@@ -70,6 +70,7 @@ import eu.hxreborn.pixelinjector.ui.component.processNameForDisplay
 import eu.hxreborn.pixelinjector.ui.component.tileShape
 import eu.hxreborn.pixelinjector.ui.component.toneColor
 import eu.hxreborn.pixelinjector.ui.theme.AppText
+import eu.hxreborn.pixelinjector.ui.util.fadeResize
 import eu.hxreborn.pixelinjector.ui.util.verticalScrollbar
 import kotlinx.coroutines.delay
 import kotlin.time.Duration.Companion.milliseconds
@@ -219,12 +220,9 @@ private fun ResultTile(
             Text(processNameForDisplay(row.target.processName), style = AppText.tileTitle)
             Text(supporting, style = AppText.meta, color = toneColor(tone, scheme.onSurfaceVariant))
         }
-        val chipFade = MaterialTheme.motionScheme.defaultEffectsSpec<Float>()
-        val chipSize = MaterialTheme.motionScheme.defaultSpatialSpec<IntSize>()
+        val chipResize = fadeResize()
         transition.AnimatedContent(
-            transitionSpec = {
-                fadeIn(chipFade).togetherWith(fadeOut(chipFade)).using(SizeTransform(clip = false) { _, _ -> chipSize })
-            },
+            transitionSpec = { chipResize },
             contentAlignment = Alignment.CenterEnd,
         ) { status ->
             if (status != null) {
