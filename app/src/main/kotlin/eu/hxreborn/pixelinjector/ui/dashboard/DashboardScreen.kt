@@ -2,7 +2,10 @@ package eu.hxreborn.pixelinjector.ui.dashboard
 
 import android.icu.text.ListFormatter
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -45,6 +48,7 @@ import androidx.compose.material.icons.outlined.Terminal
 import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FloatingToolbarDefaults
@@ -55,6 +59,7 @@ import androidx.compose.material3.HorizontalFloatingToolbar
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Slider
@@ -117,6 +122,7 @@ import eu.hxreborn.pixelinjector.ui.component.versionLabel
 import eu.hxreborn.pixelinjector.ui.log.isRootSleepFailure
 import eu.hxreborn.pixelinjector.ui.log.processKey
 import eu.hxreborn.pixelinjector.ui.navigation.Destination
+import eu.hxreborn.pixelinjector.ui.reload.ReloadCountdown
 import eu.hxreborn.pixelinjector.ui.support.SupportState
 import eu.hxreborn.pixelinjector.ui.support.UpdateCard
 import eu.hxreborn.pixelinjector.ui.theme.AppText
@@ -147,6 +153,8 @@ private val LeadingButtonPadding = PaddingValues(start = 16.dp, end = 20.dp)
 private val ReportButtonInset = (-12).dp
 private const val CHEVRON_OPEN_ROTATION = 180f
 private const val RELOAD_COUNT_ALPHA = 0.85f
+private const val RELOAD_RING_TRACK_ALPHA = 0.3f
+private val ReloadRingStroke = 2.dp
 
 private class Section(
     val group: TweakGroup,
@@ -255,6 +263,8 @@ fun DashboardScreen(
     showPackages: Boolean,
     actions: DashboardActions,
     modifier: Modifier = Modifier,
+    reloadCountdown: ReloadCountdown? = null,
+    quietReloading: Boolean = false,
 ) {
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     val toolbarScrollBehavior = FloatingToolbarDefaults.exitAlwaysScrollBehavior(exitDirection = FloatingToolbarExitDirection.Bottom)
@@ -381,6 +391,8 @@ fun DashboardScreen(
             Toolbar(
                 bound = state.bound,
                 reloadCount = state.reloadCount,
+                reloadCountdown = reloadCountdown,
+                quietReloading = quietReloading,
                 targetsOpen = targetsOpen,
                 onOpenSettings = actions.onOpenSettings,
                 badge =
@@ -654,6 +666,8 @@ private fun LinkTile(
 private fun Toolbar(
     bound: Boolean,
     reloadCount: Int,
+    reloadCountdown: ReloadCountdown?,
+    quietReloading: Boolean,
     targetsOpen: Boolean,
     onOpenSettings: () -> Unit,
     badge: String?,
@@ -682,7 +696,7 @@ private fun Toolbar(
                     modifier = Modifier.height(ToolbarButtonSize),
                     contentPadding = LeadingButtonPadding,
                 ) {
-                    Icon(Icons.Outlined.Refresh, contentDescription = null, modifier = Modifier.size(ButtonDefaults.IconSize))
+                    ReloadIcon(reloadCountdown, quietReloading)
                     Spacer(Modifier.width(ButtonDefaults.IconSpacing))
                     Text(stringResource(R.string.reload), style = AppText.button)
                     if (reloadCount > 0) {
@@ -715,6 +729,42 @@ private fun Toolbar(
                 }
             },
         )
+    }
+}
+
+@Composable
+private fun ReloadIcon(
+    countdown: ReloadCountdown?,
+    reloading: Boolean,
+) {
+    val color = LocalContentColor.current
+    val modifier = Modifier.size(ButtonDefaults.IconSize)
+    when {
+        reloading -> {
+            CircularProgressIndicator(modifier = modifier, color = color, strokeWidth = ReloadRingStroke)
+        }
+
+        countdown != null -> {
+            val progress = remember(countdown) { Animatable(0f) }
+            LaunchedEffect(countdown) {
+                val total = (countdown.endsAt - countdown.startedAt).coerceAtLeast(1L)
+                val left = (countdown.endsAt - System.currentTimeMillis()).coerceIn(0L, total)
+                progress.snapTo(1f - left.toFloat() / total)
+                progress.animateTo(1f, tween(left.toInt(), easing = LinearEasing))
+            }
+            CircularProgressIndicator(
+                progress = { progress.value },
+                modifier = modifier,
+                color = color,
+                trackColor = color.copy(alpha = RELOAD_RING_TRACK_ALPHA),
+                strokeWidth = ReloadRingStroke,
+                gapSize = 0.dp,
+            )
+        }
+
+        else -> {
+            Icon(Icons.Outlined.Refresh, contentDescription = null, modifier = modifier)
+        }
     }
 }
 

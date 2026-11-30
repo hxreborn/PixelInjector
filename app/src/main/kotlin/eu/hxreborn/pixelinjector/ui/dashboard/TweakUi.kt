@@ -46,6 +46,7 @@ import eu.hxreborn.pixelinjector.ModuleConstants.GBOARD_PACKAGES
 import eu.hxreborn.pixelinjector.ModuleConstants.KDE_CONNECT_PACKAGE
 import eu.hxreborn.pixelinjector.ModuleConstants.LAUNCHER_PACKAGES
 import eu.hxreborn.pixelinjector.R
+import eu.hxreborn.pixelinjector.Target
 import eu.hxreborn.pixelinjector.prefs.AppPrefs
 import eu.hxreborn.pixelinjector.prefs.BoolPref
 import eu.hxreborn.pixelinjector.prefs.IntPref
@@ -371,6 +372,25 @@ val restartOnChange: Map<PrefSpec<*>, Set<String>> =
             prefs.byPackage.forEach { (pkg, pref) -> put(pref, setOf(pkg)) }
         }
     }
+
+private val reloadTargetsByKey: List<Pair<String, Set<Target>>> =
+    listOf(
+        Prefs.PILL_SHOT.key to setOf(Target.SYSTEMUI, Target.SCREENSHOT),
+        Prefs.SCREENSHOT_SOUND.key to setOf(Target.SYSTEMUI, Target.SCREENSHOT),
+        Prefs.CRT_SCREEN_OFF.key to setOf(Target.SYSTEM, Target.SYSTEMUI),
+        "systemui." to setOf(Target.SYSTEMUI),
+        "system." to setOf(Target.SYSTEM),
+        "launcher." to setOf(Target.LAUNCHER),
+        "gboard." to setOf(Target.GBOARD),
+        "dialer." to setOf(Target.DIALER),
+        "files." to setOf(Target.FILES),
+        "kdeconnect." to setOf(Target.KDE_CONNECT),
+        "github." to setOf(Target.GITHUB),
+        "firefox." to setOf(Target.FIREFOX),
+    )
+
+internal fun reloadTargetsOf(pref: PrefSpec<*>): Set<Target> =
+    reloadTargetsByKey.firstOrNull { (key, _) -> pref.key == key || pref.key.startsWith(key.removeSuffix(".") + ".") }?.second.orEmpty()
 
 private val moduleIcons: Map<String, Int> =
     mapOf(

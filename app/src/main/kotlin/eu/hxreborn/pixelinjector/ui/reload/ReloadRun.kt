@@ -26,11 +26,18 @@ data class ReloadRun(
     val rows: List<ReloadRow>,
     val lines: List<LogLine> = emptyList(),
     val done: Boolean = false,
+    val quiet: Boolean = false,
 ) {
+    val succeeded: Boolean get() = done && rows.all { it.status == ReloadStatus.SUCCEEDED }
     val total: Int get() = rows.size
     val finished: Int get() = rows.count { it.finished }
     val current: Int get() = rows.indexOfFirst { it.pending }.let { if (it < 0) finished else it + 1 }
 }
+
+data class ReloadCountdown(
+    val startedAt: Long,
+    val endsAt: Long,
+)
 
 fun toneOf(status: ReloadStatus?): Tone =
     when (status) {

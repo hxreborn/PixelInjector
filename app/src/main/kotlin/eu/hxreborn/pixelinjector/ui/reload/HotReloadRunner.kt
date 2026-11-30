@@ -38,11 +38,12 @@ class HotReloadRunner(
     fun start(
         service: XposedService,
         targets: List<HookedTarget>,
-    ) {
-        if (job?.isActive == true || targets.isEmpty()) return
+        quiet: Boolean = false,
+    ): Boolean {
+        if (job?.isActive == true || targets.isEmpty()) return false
         cancelled = false
         val startedAt = System.currentTimeMillis()
-        _state.value = ReloadRun(rows = targets.map { ReloadRow(it) })
+        _state.value = ReloadRun(rows = targets.map { ReloadRow(it) }, quiet = quiet)
         val n = targets.size
         log("hot reload $n target" + if (n == 1) "" else "s")
         job =
@@ -72,6 +73,7 @@ class HotReloadRunner(
                     }
                 }
             }
+        return true
     }
 
     private suspend fun awaitReload(

@@ -48,6 +48,7 @@ import eu.hxreborn.pixelinjector.ui.betterfox.BetterfoxController
 import eu.hxreborn.pixelinjector.ui.dashboard.DashboardState
 import eu.hxreborn.pixelinjector.ui.dashboard.HookedPackages
 import eu.hxreborn.pixelinjector.ui.dashboard.TweakGroup
+import eu.hxreborn.pixelinjector.ui.dashboard.reloadTargetsOf
 import eu.hxreborn.pixelinjector.ui.dashboard.restartOnChange
 import eu.hxreborn.pixelinjector.ui.dashboard.tweakUis
 import eu.hxreborn.pixelinjector.ui.editor.fingerprintImageFile
@@ -65,6 +66,7 @@ import eu.hxreborn.pixelinjector.ui.navigation.TestNavigation
 import eu.hxreborn.pixelinjector.ui.navigation.testBetterfoxCommand
 import eu.hxreborn.pixelinjector.ui.navigation.testNavigation
 import eu.hxreborn.pixelinjector.ui.reload.HotReloadRunner
+import eu.hxreborn.pixelinjector.ui.reload.ReloadCountdown
 import eu.hxreborn.pixelinjector.ui.reload.ReloadRun
 import eu.hxreborn.pixelinjector.ui.support.ReportPhase
 import eu.hxreborn.pixelinjector.ui.support.SupportState
@@ -87,6 +89,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.receiveAsFlow
@@ -103,6 +106,7 @@ import java.io.FileOutputStream
 
 private const val TEST_NAVIGATION_INTENT = "testNavigationIntent"
 private const val SYSTEM_PROCESS = "system"
+private const val AUTO_RELOAD_DELAY_MS = 3_000L
 private const val FINGERPRINT_IMAGE_PX = 512
 private val fixedPackages =
     mapOf(
@@ -198,18 +202,30 @@ class MainViewModel(
             else -> 2
         }
 
-    private fun HookedTarget.hasTarget(): Boolean =
-        Target.of(processName, systemServer = uid == Process.SYSTEM_UID && processName == SYSTEM_PROCESS) != null
+    private fun HookedTarget.target(): Target? =
+        Target.of(processName, systemServer = uid == Process.SYSTEM_UID && processName == SYSTEM_PROCESS)
+
+    private fun HookedTarget.hasTarget(): Boolean = target() != null
+
+    private fun List<HookedTarget>.inReloadOrder(): List<HookedTarget> = sortedWith(compareBy(::targetRank, HookedTarget::getProcessName))
 
     val reloadTargets: StateFlow<List<HookedTarget>> =
         targets
-            .map { list -> list.sortedWith(compareBy(::targetRank, HookedTarget::getProcessName)) }
+            .map { it.inReloadOrder() }
             .stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
 
+    private val pendingTargets = MutableStateFlow<Set<Target>>(emptySet())
+
+    private fun List<HookedTarget>.needingReload(pending: Set<Target>): List<HookedTarget> =
+        filter { it.state == HookedTarget.State.STALE || it.target() in pending }
+
     val reloadCount: StateFlow<Int> =
-        reloadTargets
-            .map { list -> list.count { it.state == HookedTarget.State.STALE } }
+        combine(reloadTargets, pendingTargets) { list, pending -> list.needingReload(pending).size }
             .stateIn(viewModelScope, SharingStarted.Eagerly, 0)
+
+    private val _reloadCountdown = MutableStateFlow<ReloadCountdown?>(null)
+    val reloadCountdown: StateFlow<ReloadCountdown?> = _reloadCountdown.asStateFlow()
+    private var autoReloadJob: Job? = null
 
     val reload: StateFlow<ReloadRun?> = reloadRunner.state
 
@@ -663,10 +679,37 @@ class MainViewModel(
 
     fun hotReload(selected: List<HookedTarget>) {
         val service = app.service.value ?: return
-        reloadRunner.start(service, selected)
+        if (reloadRunner.start(service, selected)) pendingTargets.update { it - selected.mapNotNull { target -> target.target() }.toSet() }
     }
 
-    fun hotReloadStale() = hotReload(reloadTargets.value.filter { it.state == HookedTarget.State.STALE })
+    fun hotReloadPending() {
+        autoReloadJob?.cancel()
+        _reloadCountdown.value = null
+        viewModelScope.launch { startPendingReload(quiet = false) }
+    }
+
+    private suspend fun startPendingReload(quiet: Boolean) {
+        _reloadCountdown.value = null
+        val service = app.service.value ?: return
+        val running = withContext(Dispatchers.IO) { readTargets(service) } ?: return
+        targets.value = running
+        val queue = running.inReloadOrder().needingReload(pendingTargets.value)
+        if (queue.isEmpty() || reloadRunner.start(service, queue, quiet)) pendingTargets.value = emptySet()
+    }
+
+    private fun markPending(changed: Set<Target>) {
+        if (changed.isEmpty()) return
+        pendingTargets.update { it + changed }
+        autoReloadJob?.cancel()
+        val startedAt = System.currentTimeMillis()
+        _reloadCountdown.value = ReloadCountdown(startedAt, startedAt + AUTO_RELOAD_DELAY_MS)
+        autoReloadJob =
+            viewModelScope.launch {
+                delay(AUTO_RELOAD_DELAY_MS)
+                reloadRunner.state.first { it == null || it.done }
+                startPendingReload(quiet = true)
+            }
+    }
 
     fun retryUpdateReload(notice: UpdateNotice) {
         val service = notice.service
@@ -710,7 +753,8 @@ class MainViewModel(
         value: T,
     ) {
         app.prefs.save(pref, value)
-        restartOnChange[pref]?.let(::restartApps)
+        val restart = restartOnChange[pref]
+        if (restart != null) restartApps(restart) else markPending(reloadTargetsOf(pref))
     }
 
     fun saveFingerprintImage(uri: Uri) {

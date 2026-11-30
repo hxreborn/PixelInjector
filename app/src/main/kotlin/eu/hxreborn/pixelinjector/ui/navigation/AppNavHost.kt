@@ -121,6 +121,7 @@ fun AppNavHost(
     val prefs by viewModel.prefs.collectAsStateWithLifecycle()
     val targets by viewModel.reloadTargets.collectAsStateWithLifecycle()
     val run by viewModel.reload.collectAsStateWithLifecycle()
+    val reloadCountdown by viewModel.reloadCountdown.collectAsStateWithLifecycle()
     val moduleLog by viewModel.moduleLog.collectAsStateWithLifecycle()
     val launcherApps by viewModel.launcherApps.collectAsStateWithLifecycle()
     val betterfox by viewModel.betterfox.screen.collectAsStateWithLifecycle()
@@ -194,7 +195,7 @@ fun AppNavHost(
                 },
                 onOpen = { push(it) },
                 onHotReload = {
-                    if (viewModel.reloadCount.value > 0) viewModel.hotReloadStale() else backStack.add(Destination.Targets)
+                    if (viewModel.reloadCount.value > 0) viewModel.hotReloadPending() else backStack.add(Destination.Targets)
                 },
                 onRetryUpdateReload = viewModel::retryUpdateReload,
                 onToggleTargets = {
@@ -244,8 +245,16 @@ fun AppNavHost(
                         hideUnavailable = hideUnavailable,
                         showPackages = showPackages,
                         actions = actions,
+                        reloadCountdown = reloadCountdown,
+                        quietReloading = run?.let { it.quiet && !it.done } == true,
                     )
-                    run?.let { ProgressSheet(it, onCancel = viewModel::cancelHotReload, onClose = viewModel::dismissHotReload) }
+                    run?.let { current ->
+                        if (current.quiet && current.succeeded) {
+                            LaunchedEffect(current) { viewModel.dismissHotReload() }
+                        } else if (!current.quiet || current.done) {
+                            ProgressSheet(current, onCancel = viewModel::cancelHotReload, onClose = viewModel::dismissHotReload)
+                        }
+                    }
                 }
                 entry<Destination.Targets>(metadata = BottomSheetSceneStrategy.bottomSheet()) {
                     TargetsSheet(
