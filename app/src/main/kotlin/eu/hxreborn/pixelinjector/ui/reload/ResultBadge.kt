@@ -4,7 +4,6 @@ import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.animateColor
 import androidx.compose.animation.core.Transition
 import androidx.compose.animation.core.animateFloat
-import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.updateTransition
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -116,7 +115,7 @@ fun ResultBadge(
             step = ((step - rest).toFloat() / ring.size).roundToInt() * ring.size + rest
         }
     }
-    val morphSpec = remember { spring<Float>(dampingRatio = 0.6f, stiffness = 200f) }
+    val morphSpec = MaterialTheme.motionScheme.slowSpatialSpec<Float>()
     val settleSpec = MaterialTheme.motionScheme.defaultSpatialSpec<Float>()
     val stepTransition = updateTransition(targetState = step, label = "badgeStep")
     val progress by stepTransition.animateFloat(
