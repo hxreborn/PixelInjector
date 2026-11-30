@@ -36,6 +36,7 @@ object Prefs {
     val EXPAND_NOTIFICATIONS = BoolPref("systemui.expandNotifications", false).register()
     val ONGOING_NO_DISMISS = BoolPref("systemui.ongoingNoDismiss", false).register()
     val HIDE_DND_ICON = BoolPref("systemui.hideDndIcon", false).register()
+    val TUNER_ICONS = BoolPref("systemui.tunerIcons", false).register()
     val CHARGING_DETAILS = BoolPref("systemui.chargingDetails", false).register()
     const val NOW_PLAYING_WIDTH_MIN = 40
     const val NOW_PLAYING_WIDTH_MAX = 160

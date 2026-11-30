@@ -35,6 +35,8 @@
     <string name="tweak_ongoing_no_dismiss_desc">Mencegah penghapusan notifikasi yang sedang berjalan seperti media dan VPN dengan usapan</string>
     <string name="tweak_hide_dnd_icon">Sembunyikan ikon Jangan Ganggu</string>
     <string name="tweak_hide_dnd_icon_desc">Menghapus ikon Mode dari bilah status di Android 17 saat Jangan Ganggu aktif</string>
+    <string name="tweak_tuner_icons">Ikon Penyetel Antarmuka Sistem</string>
+    <string name="tweak_tuner_icons_desc">Membuat sakelar bilah status Penyetel Antarmuka Sistem menyembunyikan ikonnya lagi di Android 17</string>
     <string name="tweak_charging_details">Detail pengisian daya</string>
     <string name="tweak_charging_details_desc">Menambahkan watt, volt, ampere, dan suhu baterai di bawah teks pengisian daya pada layar kunci</string>
     <string name="tweak_download_chip">Chip unduhan</string>

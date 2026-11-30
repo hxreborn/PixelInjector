@@ -168,6 +168,14 @@ val tweakUis: List<TweakUi> =
             minSdk = Build.VERSION_CODES.CINNAMON_BUN,
         ),
         TweakUi(
+            "TunerIcons",
+            Prefs.TUNER_ICONS,
+            R.string.tweak_tuner_icons,
+            R.string.tweak_tuner_icons_desc,
+            TweakGroup.SYSTEM_UI,
+            minSdk = Build.VERSION_CODES.CINNAMON_BUN,
+        ),
+        TweakUi(
             "ChargingDetails",
             Prefs.CHARGING_DETAILS,
             R.string.tweak_charging_details,
@@ -409,6 +417,7 @@ private val tweakSymbols: Map<String, ImageVector> =
         "ExpandNotifications" to Icons.Outlined.UnfoldMore,
         "OngoingNoDismiss" to Icons.Outlined.PushPin,
         "HideDndIcon" to Icons.Outlined.DoNotDisturbOff,
+        "TunerIcons" to Icons.Outlined.Tune,
         "HeadsUpDuration" to Icons.Outlined.Timer,
         "FingerprintIcon" to Icons.Outlined.Fingerprint,
         "HideShortcutCircles" to Icons.Outlined.HideSource,
