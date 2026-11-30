@@ -81,7 +81,6 @@ import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -123,6 +122,7 @@ import eu.hxreborn.pixelinjector.support.ReportConfig
 import eu.hxreborn.pixelinjector.support.ReportStatus
 import eu.hxreborn.pixelinjector.support.SentReport
 import eu.hxreborn.pixelinjector.ui.component.DetailScaffold
+import eu.hxreborn.pixelinjector.ui.component.PolygonRing
 import eu.hxreborn.pixelinjector.ui.component.SectionGap
 import eu.hxreborn.pixelinjector.ui.component.SectionHeader
 import eu.hxreborn.pixelinjector.ui.component.StateChip
@@ -620,6 +620,16 @@ private fun ReportsTile(
 }
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
+private val CookiePolygons =
+    listOf(
+        MaterialShapes.Cookie9Sided,
+        MaterialShapes.Cookie12Sided,
+        MaterialShapes.Sunny,
+        MaterialShapes.Cookie7Sided,
+        MaterialShapes.Cookie6Sided,
+    )
+
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun IdentityCard(
     shape: RoundedCornerShape,
@@ -638,12 +648,30 @@ private fun IdentityCard(
                 animationSpec = infiniteRepeatable(tween(COOKIE_SPIN_MS, easing = LinearEasing)),
                 label = "rotation",
             )
-            Box(Modifier.size(CookieSize), contentAlignment = Alignment.Center) {
-                Surface(
-                    shape = MaterialShapes.Cookie9Sided.toShape(),
-                    color = scheme.primary,
-                    modifier = Modifier.fillMaxSize().graphicsLayer { rotationZ = rotation },
-                ) {}
+            val haptic = LocalHapticFeedback.current
+            val ring = remember { PolygonRing(CookiePolygons) }
+            var cookieStep by rememberSaveable { mutableIntStateOf(0) }
+            val cookieMorph by animateFloatAsState(
+                targetValue = cookieStep.toFloat(),
+                animationSpec = MaterialTheme.motionScheme.slowSpatialSpec(),
+                label = "cookieMorph",
+            )
+            val cookieColor = scheme.primary
+            Box(
+                Modifier.size(CookieSize).pointerInput(Unit) {
+                    detectTapGestures {
+                        cookieStep += 1
+                        haptic.performHapticFeedback(HapticFeedbackType.SegmentTick)
+                    }
+                },
+                contentAlignment = Alignment.Center,
+            ) {
+                Box(
+                    Modifier
+                        .fillMaxSize()
+                        .graphicsLayer { rotationZ = rotation }
+                        .drawBehind { ring.draw(this, cookieMorph, cookieColor) },
+                )
                 Icon(
                     painterResource(R.drawable.ic_launcher_foreground),
                     contentDescription = null,
