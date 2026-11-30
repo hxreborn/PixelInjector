@@ -116,11 +116,14 @@ fun AppGlyph(
 }
 
 @Composable
-fun RowScope.TileLeading(symbol: ImageVector?) {
-    val modifier = Modifier.size(RowGlyphSize)
+fun RowScope.TileLeading(
+    symbol: ImageVector?,
+    modifier: Modifier = Modifier,
+) {
+    val sized = modifier.size(RowGlyphSize)
     if (symbol == null) {
-        Spacer(modifier)
+        Spacer(sized)
     } else {
-        Icon(symbol, contentDescription = null, modifier = modifier, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+        Icon(symbol, contentDescription = null, modifier = sized, tint = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }

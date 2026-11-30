@@ -147,6 +147,7 @@ private const val CHILD_DIVIDER_ALPHA = 0.5f
 private val LeadingButtonPadding = PaddingValues(start = 16.dp, end = 20.dp)
 private val ReportButtonInset = (-12).dp
 private const val CHEVRON_OPEN_ROTATION = 180f
+private const val SYMBOL_POP_START_SCALE = 0.85f
 private const val RELOAD_COUNT_ALPHA = 0.85f
 private val ReloadRingStroke = 2.dp
 
@@ -587,6 +588,9 @@ private fun ToggleTile(
 ) {
     val haptic = LocalHapticFeedback.current
     val screen = tile.screen
+    val popScope = rememberCoroutineScope()
+    val symbolScale = remember { Animatable(1f) }
+    val popSpec = MaterialTheme.motionScheme.fastSpatialSpec<Float>()
     Tile(
         shape = ChildShape,
         color = Color.Transparent,
@@ -594,11 +598,23 @@ private fun ToggleTile(
         checked = tile.checked.takeIf { screen == null },
         onCheckedChange = {
             haptic.performHapticFeedback(if (it) HapticFeedbackType.ToggleOn else HapticFeedbackType.ToggleOff)
+            if (it) {
+                popScope.launch {
+                    symbolScale.snapTo(SYMBOL_POP_START_SCALE)
+                    symbolScale.animateTo(1f, popSpec)
+                }
+            }
             onToggle(tile.pref, it)
         },
         modifier = if (screen == null) Modifier.semantics { role = Role.Switch } else Modifier,
     ) {
-        TileLeading(icon)
+        TileLeading(
+            icon,
+            Modifier.graphicsLayer {
+                scaleX = symbolScale.value
+                scaleY = symbolScale.value
+            },
+        )
         if (error != null) {
             Column(Modifier.weight(1f)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
