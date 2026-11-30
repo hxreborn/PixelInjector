@@ -94,6 +94,7 @@ import eu.hxreborn.pixelinjector.ui.component.processNameForDisplay
 import eu.hxreborn.pixelinjector.ui.theme.AppText
 import eu.hxreborn.pixelinjector.ui.util.popIn
 import eu.hxreborn.pixelinjector.ui.util.popOut
+import eu.hxreborn.pixelinjector.ui.util.topEdgeFade
 import eu.hxreborn.pixelinjector.ui.util.verticalScrollbar
 import kotlinx.coroutines.launch
 
@@ -275,7 +276,7 @@ fun ModuleLogScreen(
                             SelectionContainer {
                                 LazyColumn(
                                     state = listState,
-                                    modifier = if (wrap) Modifier.fillMaxWidth() else Modifier.width(listWidth),
+                                    modifier = (if (wrap) Modifier.fillMaxWidth() else Modifier.width(listWidth)).topEdgeFade(listState),
                                     contentPadding = PaddingValues(top = 12.dp, bottom = if (showJump) JumpButtonClearance else 12.dp),
                                 ) {
                                     items(visible) { entry ->

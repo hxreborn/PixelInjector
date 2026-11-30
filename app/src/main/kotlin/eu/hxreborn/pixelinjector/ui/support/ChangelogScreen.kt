@@ -89,6 +89,7 @@ import eu.hxreborn.pixelinjector.ui.theme.AppText
 import eu.hxreborn.pixelinjector.ui.util.LocalDateStyle
 import eu.hxreborn.pixelinjector.ui.util.popIn
 import eu.hxreborn.pixelinjector.ui.util.popOut
+import eu.hxreborn.pixelinjector.ui.util.topEdgeFade
 import eu.hxreborn.pixelinjector.ui.util.verticalScrollbar
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -162,7 +163,7 @@ fun ChangelogScreen(onBack: () -> Unit) {
         Box(Modifier.fillMaxSize().padding(padding)) {
             LazyColumn(
                 state = listState,
-                modifier = Modifier.fillMaxSize().verticalScrollbar(listState),
+                modifier = Modifier.fillMaxSize().verticalScrollbar(listState).topEdgeFade(listState),
                 contentPadding =
                     PaddingValues(
                         start = readableGutter(),
