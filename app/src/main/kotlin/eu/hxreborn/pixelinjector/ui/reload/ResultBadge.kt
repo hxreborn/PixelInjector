@@ -23,7 +23,6 @@ import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.toPath
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -33,20 +32,13 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.geometry.center
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Matrix
-import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import androidx.graphics.shapes.Morph
-import androidx.graphics.shapes.RoundedPolygon
+import eu.hxreborn.pixelinjector.ui.component.PolygonRing
 import eu.hxreborn.pixelinjector.ui.util.rememberReducedMotion
 import kotlinx.coroutines.delay
-import kotlin.math.floor
-import kotlin.math.max
 import kotlin.math.roundToInt
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
@@ -98,7 +90,6 @@ private fun badgeIcon(status: ReloadStatus?): ImageVector? =
         else -> Icons.Filled.Remove
     }
 
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun ResultBadge(
     transition: Transition<ReloadStatus?>,
@@ -110,13 +101,7 @@ fun ResultBadge(
     val accent by transition.animateColor(transitionSpec = { colorSpec }, label = "accent") { scheme.badgeAccent(it) }
     val onAccent by transition.animateColor(transitionSpec = { colorSpec }, label = "onAccent") { scheme.badgeOnAccent(it) }
 
-    val morphs =
-        remember {
-            BadgePolygons.indices.map {
-                Morph(BadgePolygons[it].normalized(), BadgePolygons[(it + 1) % BadgePolygons.size].normalized())
-            }
-        }
-    val scaleFactor = remember { rotationSafeScale(BadgePolygons) }
+    val ring = remember { PolygonRing(BadgePolygons) }
     val reloading = status == ReloadStatus.RELOADING
     val reducedMotion = rememberReducedMotion()
     var step by remember { mutableIntStateOf(status.restIndex) }
@@ -128,7 +113,7 @@ fun ResultBadge(
             }
         } else {
             val rest = status.restIndex
-            step = ((step - rest).toFloat() / morphs.size).roundToInt() * morphs.size + rest
+            step = ((step - rest).toFloat() / ring.size).roundToInt() * ring.size + rest
         }
     }
     val morphSpec = remember { spring<Float>(dampingRatio = 0.6f, stiffness = 200f) }
@@ -139,17 +124,8 @@ fun ResultBadge(
         label = "badgeMorph",
     ) { it.toFloat() }
 
-    val path = remember { Path() }
-    val scaleMatrix = remember { Matrix() }
     Box(
-        modifier =
-            modifier.size(BadgeSize).drawBehind {
-                val whole = floor(progress)
-                val index = Math.floorMod(whole.toInt(), morphs.size)
-                rotate(progress * STEP_TURN_DEGREES) {
-                    drawPath(fitted(morphs[index].toPath(progress - whole, path), size, scaleFactor, scaleMatrix), accent)
-                }
-            },
+        modifier = modifier.size(BadgeSize).drawBehind { ring.draw(this, progress, accent, STEP_TURN_DEGREES) },
         contentAlignment = Alignment.Center,
     ) {
         val fadeSpec = MaterialTheme.motionScheme.fastEffectsSpec<Float>()
@@ -164,27 +140,4 @@ fun ResultBadge(
             badgeIcon(target)?.let { Icon(it, contentDescription = null, tint = onAccent, modifier = Modifier.size(BadgeIconSize)) }
         }
     }
-}
-
-private fun rotationSafeScale(polygons: List<RoundedPolygon>): Float {
-    val bounds = FloatArray(4)
-    val maxBounds = FloatArray(4)
-    return polygons.minOf { polygon ->
-        polygon.calculateBounds(bounds)
-        polygon.calculateMaxBounds(maxBounds)
-        max((bounds[2] - bounds[0]) / (maxBounds[2] - maxBounds[0]), (bounds[3] - bounds[1]) / (maxBounds[3] - maxBounds[1]))
-    }
-}
-
-private fun fitted(
-    path: Path,
-    size: Size,
-    scaleFactor: Float,
-    scaleMatrix: Matrix,
-): Path {
-    scaleMatrix.reset()
-    scaleMatrix.scale(x = size.width * scaleFactor, y = size.height * scaleFactor)
-    path.transform(scaleMatrix)
-    path.translate(size.center - path.getBounds().center)
-    return path
 }
