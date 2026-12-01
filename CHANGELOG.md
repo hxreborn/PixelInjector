@@ -1,3 +1,14 @@
+## [2.0.0](https://github.com/hxreborn/PixelInjector/compare/v1.34.0...v2.0.0) (2026-12-01)
+
+### ⚠ BREAKING CHANGES
+
+* **ui:** redesign the dashboard around apps
+
+### Features
+
+* **tweak:** add an auto brightness button beside the QS slider ([f60dfe8](https://github.com/hxreborn/PixelInjector/commit/f60dfe80ffe517fa9f2120aeffad7740ff908aff)), closes [#108](https://github.com/hxreborn/PixelInjector/issues/108)
+* **ui:** redesign the dashboard around apps ([248b67b](https://github.com/hxreborn/PixelInjector/commit/248b67b32f979f663d1c08e9c4622f9e661c53d8))
+
 ## [1.34.0](https://github.com/hxreborn/PixelInjector/compare/v1.33.1...v1.34.0) (2026-11-30)
 
 ### Features
