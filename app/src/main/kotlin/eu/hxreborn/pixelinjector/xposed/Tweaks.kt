@@ -20,6 +20,7 @@ import eu.hxreborn.pixelinjector.xposed.hook.launcher.taskbarHandle
 import eu.hxreborn.pixelinjector.xposed.hook.system.clipboardAllowlist
 import eu.hxreborn.pixelinjector.xposed.hook.system.crtScreenOff
 import eu.hxreborn.pixelinjector.xposed.hook.system.forceNewTask
+import eu.hxreborn.pixelinjector.xposed.hook.systemui.autoBrightness
 import eu.hxreborn.pixelinjector.xposed.hook.systemui.biometricBypass
 import eu.hxreborn.pixelinjector.xposed.hook.systemui.chargingDetails
 import eu.hxreborn.pixelinjector.xposed.hook.systemui.downloadChip
@@ -40,6 +41,7 @@ import eu.hxreborn.pixelinjector.xposed.hook.systemui.warmTiles
 internal val tweaks: List<Tweak> =
     listOf(
         warmTiles,
+        autoBrightness,
         pillShot,
         screenshotSound,
         emptyShade,

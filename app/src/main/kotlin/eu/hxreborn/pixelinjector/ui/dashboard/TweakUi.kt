@@ -7,6 +7,7 @@ import androidx.compose.material.icons.outlined.AddToHomeScreen
 import androidx.compose.material.icons.outlined.AppShortcut
 import androidx.compose.material.icons.outlined.BatteryChargingFull
 import androidx.compose.material.icons.outlined.Bedtime
+import androidx.compose.material.icons.outlined.BrightnessAuto
 import androidx.compose.material.icons.outlined.Call
 import androidx.compose.material.icons.outlined.Code
 import androidx.compose.material.icons.outlined.ContentPaste
@@ -117,6 +118,13 @@ class TweakUi(
 val tweakUis: List<TweakUi> =
     listOf(
         TweakUi("WarmTiles", Prefs.WARM_TILES, R.string.tweak_warm_tiles, R.string.tweak_warm_tiles_desc, TweakGroup.SYSTEM_UI),
+        TweakUi(
+            "AutoBrightness",
+            Prefs.AUTO_BRIGHTNESS,
+            R.string.tweak_auto_brightness,
+            R.string.tweak_auto_brightness_desc,
+            TweakGroup.SYSTEM_UI,
+        ),
         TweakUi(
             "PillShot",
             Prefs.PILL_SHOT,
@@ -451,6 +459,7 @@ private val tweakSymbols: Map<String, ImageVector> =
         "ClipboardAllowlist" to Icons.Outlined.ContentPaste,
         "CrtScreenOff" to Icons.Outlined.Tv,
         "DoubleTapToSleep" to Icons.Outlined.Bedtime,
+        "AutoBrightness" to Icons.Outlined.BrightnessAuto,
         "TaskbarHandle" to Icons.Outlined.HorizontalRule,
         "HideSearchBar" to Icons.Outlined.SearchOff,
         "HideAppShortcuts" to Icons.Outlined.AppShortcut,

@@ -17,6 +17,8 @@
 
     <string name="tweak_warm_tiles">Warm Tiles</string>
     <string name="tweak_warm_tiles_desc">Menaikkan batas 3 ubin terikat di Setelan Cepat</string>
+    <string name="tweak_auto_brightness">Tombol kecerahan otomatis</string>
+    <string name="tweak_auto_brightness_desc">Menambahkan tombol kecerahan otomatis di samping penggeser kecerahan Setelan Cepat</string>
     <string name="tweak_pill_shot">PillShot</string>
     <string name="tweak_pill_shot_desc">Menampilkan nama aplikasi pada tangkapan layar</string>
     <string name="tweak_pill_shot_apps">Filter aplikasi</string>
