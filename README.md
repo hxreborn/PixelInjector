@@ -44,6 +44,7 @@
 
 ### <img src="assets/icons/phone_android.svg" width="20" alt=""> System UI
 
+- **Auto brightness button**: adds an auto brightness toggle beside the Quick Settings brightness slider, as on LineageOS.
 - **Warm Tiles**: raises the limit of 3 bound tiles in Quick Settings. Same hook as <img src="assets/modules/qs-boundless-tiles.png" width="16" alt=""> [qs-boundless-tiles](https://github.com/hxreborn/qs-boundless-tiles).
 - **PillShot**: draws the app name on screenshots. Revived from eXtreames/PillShot.
 - **Mute screenshot sound**: skips the screenshot shutter sound.
