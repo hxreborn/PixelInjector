@@ -31,7 +31,7 @@ class App :
     private val _showPackages = MutableStateFlow(false)
     val showPackages: StateFlow<Boolean> = _showPackages.asStateFlow()
 
-    private val _reloadOnToggle = MutableStateFlow(true)
+    private val _reloadOnToggle = MutableStateFlow(false)
     val reloadOnToggle: StateFlow<Boolean> = _reloadOnToggle.asStateFlow()
 
     private val _useSystemFont = MutableStateFlow(false)
@@ -65,7 +65,7 @@ class App :
         _everBound.value = state.getBoolean(EVER_BOUND, false)
         _hideUnavailable.value = state.getBoolean(HIDE_UNAVAILABLE, false)
         _showPackages.value = state.getBoolean(SHOW_PACKAGES, false)
-        _reloadOnToggle.value = state.getBoolean(RELOAD_ON_TOGGLE, true)
+        _reloadOnToggle.value = state.getBoolean(RELOAD_ON_TOGGLE, false)
         _useSystemFont.value = state.getBoolean(USE_SYSTEM_FONT, false)
         _dateStyle.value =
             DateStyle.entries.firstOrNull { it.name == state.getString(DATE_STYLE, null) }

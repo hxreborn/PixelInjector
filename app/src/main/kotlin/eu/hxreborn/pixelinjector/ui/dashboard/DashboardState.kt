@@ -14,6 +14,7 @@ data class HookedPackages(
     val packages: List<String>,
     val scoped: Boolean,
     val labels: Map<String, String> = emptyMap(),
+    val outOfScope: Set<String> = emptySet(),
 )
 
 @Immutable
@@ -35,6 +36,7 @@ class DashboardActions(
     val onRestart: () -> Unit,
     val onRefresh: () -> Unit,
     val onOpen: (Destination) -> Unit,
+    val onOpenApp: (String) -> Unit,
     val onHotReload: () -> Unit,
     val onRetryUpdateReload: (UpdateNotice) -> Unit,
     val onToggleTargets: () -> Unit,
@@ -42,6 +44,5 @@ class DashboardActions(
     val onReport: (String?) -> Unit,
     val onUpdate: () -> Unit,
     val onLater: (Int) -> Unit,
-    val onResumeSupport: () -> Unit,
     val onConsumeUpdateNotice: () -> Boolean,
 )

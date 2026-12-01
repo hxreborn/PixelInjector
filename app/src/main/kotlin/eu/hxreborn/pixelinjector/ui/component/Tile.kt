@@ -44,6 +44,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.max
 import eu.hxreborn.pixelinjector.ui.theme.AppText
+import eu.hxreborn.pixelinjector.ui.util.LocalReducedMotion
 
 val SectionGap = 14.dp
 val ContentMaxWidth = 640.dp
@@ -59,6 +60,8 @@ private val TileOuterRadius = 20.dp
 private val TileInnerRadius = 4.dp
 private val SectionDetailGap = 6.dp
 private const val SEGMENT_BREAK = "\u200B"
+
+internal fun String.breakAtDots(): String = replace(".", ".$SEGMENT_BREAK")
 
 private val tileOnly = RoundedCornerShape(TileOuterRadius)
 private val tileFirst =
@@ -201,7 +204,7 @@ fun SectionHeader(
         if (details.isNotEmpty()) {
             val detail = if (details.size == 1) "(${details[0]})" else details.joinToString(prefix = "[", postfix = "]")
             Text(
-                detail.replace(".", ".$SEGMENT_BREAK"),
+                detail.breakAtDots(),
                 style = AppText.appBarVersion,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -215,7 +218,7 @@ fun LazyListScope.sectionHeader(
     key: String = title,
     leading: @Composable () -> Unit = {},
 ) {
-    item(key = "section:$key") { SectionHeader(title, details, leading) }
+    item(key = "section:$key", contentType = "section-header") { SectionHeader(title, details, leading) }
 }
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
@@ -223,14 +226,16 @@ fun <T> LazyListScope.tileGroup(
     items: List<T>,
     key: (T) -> Any,
     animatePlacement: Boolean = true,
+    contentType: (T) -> Any? = { "tile" },
     content: @Composable (item: T, shape: RoundedCornerShape) -> Unit,
 ) {
-    itemsIndexed(items, key = { _, item -> key(item) }) { index, item ->
+    itemsIndexed(items, key = { _, item -> key(item) }, contentType = { _, item -> contentType(item) }) { index, item ->
+        val animated = !LocalReducedMotion.current
         Column(
             Modifier.animateItem(
-                fadeInSpec = MaterialTheme.motionScheme.defaultEffectsSpec(),
-                placementSpec = if (animatePlacement) MaterialTheme.motionScheme.defaultSpatialSpec() else null,
-                fadeOutSpec = MaterialTheme.motionScheme.fastEffectsSpec(),
+                fadeInSpec = if (animated) MaterialTheme.motionScheme.defaultEffectsSpec() else null,
+                placementSpec = if (animated && animatePlacement) MaterialTheme.motionScheme.defaultSpatialSpec() else null,
+                fadeOutSpec = if (animated) MaterialTheme.motionScheme.fastEffectsSpec() else null,
             ),
         ) {
             content(item, tileShape(items.size, index))

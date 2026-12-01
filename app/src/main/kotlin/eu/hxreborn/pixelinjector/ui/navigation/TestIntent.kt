@@ -29,6 +29,7 @@ fun testNavigation(intent: Intent?): TestNavigation? {
                 "betterfox.restore" -> Destination.BetterfoxRestore
                 "betterfox.pref" -> Destination.BetterfoxPref(argument)
                 "betterfox.confirm" -> Destination.BetterfoxRestoreConfirm(argument)
+                "app" -> Destination.TweakApp(argument)
                 "settings" -> Destination.Settings
                 else -> error("unknown nav token $token")
             }

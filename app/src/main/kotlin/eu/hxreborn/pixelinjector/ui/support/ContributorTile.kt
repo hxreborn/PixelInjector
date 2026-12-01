@@ -172,8 +172,9 @@ private fun ContributorDiffstat(
     val neutralColor = MaterialTheme.colorScheme.surfaceContainerHighest
     val style = AppText.tileSupporting.copy(fontFeatureSettings = "tnum")
     val total = added + removed
-    val addedBlocks = if (total == 0L) 0 else (DIFF_BLOCK_COUNT * added / total).toInt()
-    val removedBlocks = if (total == 0L) 0 else (DIFF_BLOCK_COUNT * removed / total).toInt()
+    val blocks = { lines: Long -> if (total == 0L) 0 else Math.round(DIFF_BLOCK_COUNT * lines.toDouble() / total).toInt() }
+    val addedBlocks = blocks(added)
+    val removedBlocks = minOf(blocks(removed), DIFF_BLOCK_COUNT - addedBlocks)
     val density = LocalDensity.current
     val hatch =
         remember(density) {

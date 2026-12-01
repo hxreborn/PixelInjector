@@ -50,7 +50,7 @@ fun DateFormatSheet(
                     modifier = radioRole,
                 ) {
                     RadioButton(selected = checked, onClick = null)
-                    TileText(stringResource(style.label), style.format(sample), supportingStyle = AppText.meta)
+                    TileText(stringResource(style.label), style.format(sample))
                 }
             }
         }

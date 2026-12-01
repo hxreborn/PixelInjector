@@ -195,14 +195,10 @@
     <string name="betterfox_reset_confirm">Reset</string>
     <string name="betterfox_reset_done">Reset requested for the next browser start</string>
     <string name="betterfox_gecko_channel">Browser engine updates</string>
-    <string name="target_not_found">Target not found on %1$s. Open the module log</string>
     <string name="fingerprint_icon_outside_systemui">This ROM draws the fingerprint icon outside SystemUI</string>
-    <string name="tweak_failed">Failed when last used. Open the module log</string>
     <string name="sleep_root_failed">Sleep failed. Grant root to %1$s in your root manager</string>
     <string name="home_app_unsupported">Home app is %1$s. Needs Pixel Launcher or Launcher3</string>
-    <string name="home_app_not_loaded">%1$s is not in the module scope. Add it in your Xposed manager then restart it</string>
 
-    <string name="not_bound">Enable the module in your Xposed manager then tap here</string>
     <string name="first_run">Enable the module in your Xposed manager then reboot to apply</string>
     <string name="rules_format">source:target[:ir,nd]</string>
     <string name="rules_format_help">Package or pkg/component. * matches any package but self. ir ignores the result. nd opens a new document</string>
@@ -252,7 +248,6 @@
     <string name="apps_mode_only">Only selected</string>
     <string name="apps_filter_empty">No apps match</string>
     <string name="root_denied">Root denied. Grant it in your root manager then refresh</string>
-    <string name="root_missing">Root denied. Grant it in your root manager then tap here</string>
     <string name="force_stopped">Force stopped %1$s</string>
     <string name="log_empty">No module log lines</string>
     <string name="log_search">Search this log</string>
@@ -274,19 +269,17 @@
     <string name="settings">Settings</string>
     <string name="settings_support">Support</string>
     <string name="settings_updates">Updates</string>
-    <string name="settings_dashboard">Dashboard</string>
+    <string name="settings_display">Display</string>
     <string name="hide_unavailable">Hide unavailable tweaks</string>
     <string name="hide_unavailable_summary">Hides failed and missing tweaks</string>
     <string name="show_packages">Show package names</string>
-    <string name="show_packages_summary">Adds the hooked package to each section header</string>
+    <string name="show_packages_summary">Adds the hooked package to each app row</string>
     <string name="reload_on_toggle">Hot reload on toggle</string>
-    <string name="reload_on_toggle_on">Each switch hot reloads its process. Hot reload reloads every running target</string>
-    <string name="reload_on_toggle_off">Switches add their process to the Hot reload count. Tap it to apply</string>
+    <string name="reload_on_toggle_summary">Reloads the app\'s process each time you flip a switch</string>
     <string name="settings_about">About</string>
-    <string name="settings_framework">Framework</string>
-    <string name="settings_update_badge">Settings. An update is available</string>
-    <string name="settings_reply_badge">Settings. Reply needed</string>
-    <string name="settings_version">Version %1$s</string>
+    <string name="settings_update_badge">An update is available</string>
+    <string name="settings_reply_badge">Reply needed</string>
+    <string name="settings_update_status">Update status</string>
     <string name="update_up_to_date">Up to date. Checked %1$s</string>
     <string name="update_never_checked">Not checked</string>
     <string name="update_checking">Checking for updates</string>
@@ -410,7 +403,6 @@
         <item quantity="one">%1$d character</item>
         <item quantity="other">%1$d characters</item>
     </plurals>
-    <string name="report_versions_value">PixelInjector and the hooked apps</string>
     <string name="report_none">None</string>
     <string name="report_show_exact">Show the exact text</string>
     <string name="report_hide_exact">Hide the exact text</string>
@@ -457,7 +449,7 @@
     <string name="update_failed_install">Android did not install the update</string>
     <string name="report">Report</string>
     <string name="about_tagline">Always-on Pixel fixes in one Xposed module</string>
-    <string name="kofi">Donate on Ko-fi</string>
+    <string name="kofi">Buy me a coffee</string>
     <string name="whats_new">What\'s new</string>
     <string name="whats_new_summary">Changes in %1$s</string>
     <string name="whats_new_title">What\'s new in %1$s</string>
@@ -484,11 +476,6 @@
     <string name="source_code">Source code</string>
     <string name="open_issue">Suggest a feature or report a bug</string>
     <string name="open_issue_summary">Opens an issue on GitHub</string>
-    <string name="settings_this_device">This device</string>
-    <string name="android_build">Android build</string>
-    <string name="signing_key">Signing key</string>
-    <string name="signing_key_release">Release</string>
-    <string name="signing_key_other">Unofficial</string>
     <string name="date_format">Date format</string>
     <string name="date_style_system">Follow the language</string>
     <string name="date_style_long">Long</string>
@@ -525,6 +512,54 @@
     <string name="now_playing_chip_preview_title">Song title</string>
     <string name="now_playing_chip_opacity">Chip opacity</string>
     <string name="now_playing_chip_opacity_value">%1$d%%</string>
-    <string name="settings_appearance">Appearance</string>
     <string name="use_system_font">Use system font</string>
+
+    <string name="dashboard_system">System</string>
+    <string name="dashboard_apps">Apps</string>
+    <string name="dashboard_tweak_count">%1$d of %2$d on</string>
+    <string name="dashboard_tweak_count_failed">%1$d of %2$d on. A tweak failed</string>
+    <string name="dashboard_not_in_scope">Not in scope</string>
+    <plurals name="status_tweaks_failed">
+        <item quantity="one">%d tweak failed</item>
+        <item quantity="other">%d tweaks failed</item>
+    </plurals>
+    <string name="reload_busy">Reloading</string>
+    <string name="dashboard_module_active">Module active</string>
+
+    <string name="dashboard_search_home">Search tweaks and apps</string>
+    <string name="dashboard_search_no_match">No tweaks match</string>
+    <string name="dashboard_search_in_app">Search in %1$s</string>
+    <string name="more_options">More options</string>
+    <string name="status_first_run_title">PixelInjector is not active yet</string>
+    <string name="status_not_bound_title">PixelInjector is not loaded</string>
+    <string name="status_not_bound_body">Enable the module in your Xposed manager then restart the app</string>
+    <string name="status_restart_action">Restart PixelInjector</string>
+    <string name="status_root_denied_title">Root denied</string>
+    <string name="status_root_denied_body">Grant it in your root manager then refresh</string>
+    <string name="app_not_in_scope_title">%1$s isn\'t in scope</string>
+    <string name="app_not_in_scope_body">Add it in your Xposed manager then restart %1$s</string>
+    <string name="report_confirm_title">Send encrypted report?</string>
+    <string name="report_confirm_body">Nothing leaves the phone until you tap Send. Device details are sent readable so the report site can group duplicates and open the issue</string>
+    <string name="report_confirm_private_group">End-to-end encrypted, only the developer can read</string>
+    <string name="report_confirm_public_group">Readable by the report site</string>
+    <string name="report_confirm_send">Send</string>
+    <string name="tweak_error_target_not_found">Target not found on %1$s</string>
+    <string name="tweak_error_failed">Failed when last used</string>
+    <string name="tweak_value_all_apps">All apps</string>
+    <plurals name="tweak_value_skips_apps">
+        <item quantity="one">Skips %d app</item>
+        <item quantity="other">Skips %d apps</item>
+    </plurals>
+    <plurals name="tweak_value_only_apps">
+        <item quantity="one">Only %d app</item>
+        <item quantity="other">Only %d apps</item>
+    </plurals>
+    <plurals name="tweak_value_apps">
+        <item quantity="one">%d app</item>
+        <item quantity="other">%d apps</item>
+    </plurals>
+    <plurals name="tweak_value_rules">
+        <item quantity="one">%d rule</item>
+        <item quantity="other">%d rules</item>
+    </plurals>
 </resources>

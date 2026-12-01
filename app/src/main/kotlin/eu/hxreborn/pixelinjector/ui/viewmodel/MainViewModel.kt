@@ -23,8 +23,6 @@ import androidx.lifecycle.viewmodel.viewModelFactory
 import eu.hxreborn.pixelinjector.App
 import eu.hxreborn.pixelinjector.BuildConfig
 import eu.hxreborn.pixelinjector.ModuleConstants
-import eu.hxreborn.pixelinjector.ModuleConstants.FILES_PACKAGES
-import eu.hxreborn.pixelinjector.ModuleConstants.GBOARD_PACKAGES
 import eu.hxreborn.pixelinjector.ModuleConstants.LAUNCHER_PACKAGES
 import eu.hxreborn.pixelinjector.R
 import eu.hxreborn.pixelinjector.Target
@@ -104,14 +102,8 @@ import java.io.File
 import java.io.FileOutputStream
 
 private const val TEST_NAVIGATION_INTENT = "testNavigationIntent"
-private const val SYSTEM_PROCESS = "system"
 private const val AUTO_RELOAD_DELAY_MS = 1_000L
 private const val FINGERPRINT_IMAGE_PX = 512
-private val fixedPackages =
-    mapOf(
-        TweakGroup.SYSTEM_UI to HookedPackages(listOf(ModuleConstants.SYSTEMUI_PACKAGE), true),
-        TweakGroup.SYSTEM to HookedPackages(listOf(SYSTEM_PROCESS), true),
-    )
 private const val PREFS_SUBSCRIPTION_TIMEOUT_MS = 5_000L
 private const val RESTART_POLLS = 10
 private const val RESTART_POLL_MS = 500L
@@ -236,38 +228,13 @@ class MainViewModel(
             .flowOn(Dispatchers.IO)
             .stateIn(viewModelScope, SharingStarted.Eagerly, resolveHomeApp(emptyList()))
 
-    val hookedPackages: StateFlow<Map<TweakGroup, HookedPackages>> =
-        combine(scopedPackages, targets, homeApp) { scopedPackages, targets, home -> hookedPackages(scopedPackages, targets, home) }
-            .flowOn(Dispatchers.IO)
+    private val packageRefresh = MutableStateFlow(0)
+
+    private val hookedPackages: StateFlow<Map<TweakGroup, HookedPackages>> =
+        combine(scopedPackages, targets, homeApp, packageRefresh) { scope, targets, home, _ ->
+            resolveHookedPackages(scope, targets.mapTo(mutableSetOf()) { it.processName.substringBefore(':') }, home, ::installed, ::label)
+        }.flowOn(Dispatchers.IO)
             .stateIn(viewModelScope, SharingStarted.Eagerly, fixedPackages)
-
-    private fun hookedPackages(
-        scopedPackages: Set<String>?,
-        targets: List<HookedTarget>,
-        home: HomeApp?,
-    ): Map<TweakGroup, HookedPackages> {
-        val running = targets.mapTo(mutableSetOf()) { it.processName.substringBefore(':') }
-
-        fun hooked(candidates: Set<String>): HookedPackages? {
-            val installed = candidates.filter(::installed)
-            val scoped = installed.filter { it in running || scopedPackages == null || it in scopedPackages }
-            return when {
-                scoped.isNotEmpty() -> HookedPackages(scoped, true)
-                installed.isNotEmpty() -> HookedPackages(installed, false)
-                else -> null
-            }
-        }
-        return buildMap {
-            putAll(fixedPackages)
-            home?.let { put(TweakGroup.LAUNCHER, HookedPackages(listOf(it.packageName), true)) }
-            hooked(GBOARD_PACKAGES)?.let { put(TweakGroup.GBOARD, it) }
-            hooked(setOf(ModuleConstants.DIALER_PACKAGE))?.let { put(TweakGroup.DIALER, it) }
-            hooked(FILES_PACKAGES)?.let { put(TweakGroup.FILES, it) }
-            hooked(setOf(ModuleConstants.KDE_CONNECT_PACKAGE))?.let { put(TweakGroup.KDE_CONNECT, it) }
-            hooked(setOf(ModuleConstants.GITHUB_PACKAGE))?.let { put(TweakGroup.GITHUB, it) }
-            hooked(ModuleConstants.FIREFOX_PACKAGES)?.let { put(TweakGroup.FIREFOX, it.copy(labels = it.packages.associateWith(::label))) }
-        }
-    }
 
     private fun installed(packageName: String): Boolean =
         runCatching { getApplication<Application>().packageManager.getPackageInfo(packageName, 0) }.isSuccess
@@ -281,7 +248,7 @@ class MainViewModel(
         val packageName = resolved.activityInfo?.packageName ?: return null
         return HomeApp(
             packageName = packageName,
-            label = resolved.loadLabel(pm).toString(),
+            label = resolved.loadLabel(pm).toString().ifBlank { label(packageName).ifBlank { packageName } },
             supported = packageName in LAUNCHER_PACKAGES,
             loaded = targets.any { it.processName == packageName },
         )
@@ -622,8 +589,8 @@ class MainViewModel(
         viewModelScope.launch {
             app.service.collectLatest { service ->
                 if (service == null) {
-                    targets.value = emptyList()
                     scopedPackages.value = null
+                    targets.value = emptyList()
                     _updatedNotice.value = null
                     reloadRunner.onServiceDied()
                 } else {
@@ -634,14 +601,21 @@ class MainViewModel(
         }
     }
 
+    fun refreshPackages() {
+        packageRefresh.update { it + 1 }
+    }
+
     fun refreshTargets() {
         val service = app.service.value ?: return
         viewModelScope.launch(Dispatchers.IO) {
-            targets.value = readTargets(service).orEmpty()
+            val read = readTargets(service)
+            targets.value = read.orEmpty()
             scopedPackages.value =
-                runCatching { service.scope.toSet() }
-                    .onFailure { Log.w(ModuleConstants.LOG_TAG, "getScope failed reason=${it.detail()}", it) }
-                    .getOrNull()
+                read?.let {
+                    runCatching { service.scope.toSet() }
+                        .onFailure { Log.w(ModuleConstants.LOG_TAG, "getScope failed reason=${it.detail()}", it) }
+                        .getOrNull()
+                }
         }
     }
 

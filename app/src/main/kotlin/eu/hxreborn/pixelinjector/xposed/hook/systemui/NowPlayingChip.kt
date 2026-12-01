@@ -56,7 +56,8 @@ private const val TEARDOWN_SECONDS = 3L
 private const val MARQUEE_FOREVER = -1
 
 private val main = Handler(Looper.getMainLooper())
-private var bar: ViewGroup? = null
+
+@Volatile private var bar: ViewGroup? = null
 private var chip: LinearLayout? = null
 
 @Volatile private var sessions: ChipSessions? = null
@@ -179,6 +180,7 @@ private val LinearLayout.titleView: TextView get() = getChildAt(TITLE_INDEX) as 
 
 private fun attach(view: ViewGroup) {
     bar = view
+    view.statusBarClockColor()?.let { tint = it }
     chip = chip?.takeIf { it.context === view.context }
         ?: view.findViewWithTag<LinearLayout>(TWEAK)
         ?: LinearLayout(view.context).apply {
@@ -433,7 +435,7 @@ private fun XposedModule.installNowPlayingChip(cl: ClassLoader): Boolean {
         }
         result
     }
-    installStatusBarTint(bindings.tint, TWEAK) { color ->
+    installStatusBarTint(bindings.tint, TWEAK, host = { bar }) { color ->
         postUi {
             tint = color
             applyTint()

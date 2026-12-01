@@ -40,6 +40,7 @@ import androidx.compose.material.icons.outlined.Refresh
 import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.material.icons.outlined.Terminal
 import androidx.compose.material.icons.outlined.WarningAmber
+import androidx.compose.material3.BasicAlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.DropdownMenu
@@ -56,6 +57,7 @@ import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -64,6 +66,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -71,10 +74,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
@@ -90,6 +95,7 @@ import androidx.compose.ui.unit.dp
 import eu.hxreborn.pixelinjector.BuildConfig
 import eu.hxreborn.pixelinjector.R
 import eu.hxreborn.pixelinjector.support.ReportConfig
+import eu.hxreborn.pixelinjector.support.ReportFacts
 import eu.hxreborn.pixelinjector.support.ReportPreview
 import eu.hxreborn.pixelinjector.support.RomCode
 import eu.hxreborn.pixelinjector.support.SentReport
@@ -102,6 +108,8 @@ import eu.hxreborn.pixelinjector.ui.reload.ResultBadge
 import eu.hxreborn.pixelinjector.ui.theme.AppText
 import eu.hxreborn.pixelinjector.ui.util.collapseOut
 import eu.hxreborn.pixelinjector.ui.util.expandIn
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 private const val MESSAGE_MAX = 500
 private val SheetPadding = 16.dp
@@ -149,6 +157,7 @@ fun ReportSheet(
     var tweak by rememberSaveable { mutableStateOf(initialTweak) }
     var expanded by rememberSaveable { mutableStateOf(false) }
     var exact by rememberSaveable { mutableStateOf(false) }
+    var confirming by rememberSaveable { mutableStateOf(false) }
 
     if (phase is ReportPhase.Sent) {
         SentContent(onViewReports, onClose)
@@ -159,13 +168,31 @@ fun ReportSheet(
     val needsRoot = replyTo == null && preview?.facts?.rootDenied == true
     val homeAppNeedsRoot = replyTo == null && tweak != null && tweak in preview?.facts?.rootSleepFailed.orEmpty()
     val notBound = replyTo == null && preview != null && preview.facts.framework == null
+    val ready = preview != null && unreadable == null && !needsRoot && !homeAppNeedsRoot
     val footer: @Composable () -> Unit = {
         Footer(
             phase,
-            ready = preview != null && unreadable == null && !needsRoot && !homeAppNeedsRoot,
-            onSend = { onSend(message.trim(), tweak) },
+            ready = ready,
+            onSend = { confirming = true },
             onTryNow = onTryNow,
             onClose = onClose,
+        )
+    }
+    if (confirming && ready && preview != null) {
+        val romCodeName =
+            preview.facts
+                .romCodeFor(tweak)
+                .takeIf { replyTo == null }
+                ?.name
+        ConfirmDialog(
+            preview = preview,
+            message = message.trim(),
+            romCodeName = romCodeName,
+            onSend = {
+                confirming = false
+                onSend(message.trim(), tweak)
+            },
+            onCancel = { confirming = false },
         )
     }
     Column(Modifier.padding(horizontal = SheetPadding)) {
@@ -432,38 +459,14 @@ private fun Disclosure(
                                     },
                                 stringResource(R.string.report_field_message) to
                                     pluralStringResource(R.plurals.report_characters, messageLength, messageLength),
-                                stringResource(R.string.report_field_versions) to stringResource(R.string.report_versions_value),
                             ) + listOfNotNull(romCode?.let { stringResource(R.string.report_field_rom_code) to it.name }),
-                        )
-                        val facts = preview?.facts
+                        ) {
+                            ReportVersionRows(preview?.facts)
+                        }
                         FieldGroup(
                             Icons.Outlined.LockOpen,
                             stringResource(R.string.report_public_group),
-                            listOf(
-                                stringResource(R.string.report_field_app) to BuildConfig.VERSION_NAME,
-                                stringResource(R.string.report_field_phone) to "${Build.MANUFACTURER} ${Build.MODEL} (${Build.DEVICE})",
-                                stringResource(R.string.report_field_build) to Build.ID,
-                                stringResource(R.string.report_field_fingerprint) to Build.FINGERPRINT,
-                                stringResource(R.string.report_field_android) to
-                                    "${Build.VERSION.RELEASE} patch ${Build.VERSION.SECURITY_PATCH}",
-                                stringResource(R.string.report_field_root) to
-                                    stringResource(
-                                        if (facts?.rootDenied == true) R.string.report_root_denied else R.string.report_root_granted,
-                                    ),
-                                stringResource(R.string.report_field_tweaks) to stringResource(R.string.report_tweaks_value),
-                                stringResource(R.string.report_field_framework) to
-                                    (facts?.framework?.let { "${it.name} ${it.version}" } ?: stringResource(R.string.report_none)),
-                                stringResource(R.string.report_field_failed) to
-                                    (
-                                        facts
-                                            ?.missing
-                                            ?.map { m ->
-                                                tweakUis.firstOrNull { it.key == m.tweak }?.let { stringResource(it.title) }
-                                                    ?: m.tweak
-                                            }?.joinToString("\n")
-                                            ?.ifEmpty { null } ?: stringResource(R.string.report_none)
-                                    ),
-                            ),
+                            publicFields(preview?.facts),
                         )
                         FieldGroup(
                             Icons.Outlined.Key,
@@ -512,6 +515,7 @@ private fun FieldGroup(
     title: String,
     fields: List<Pair<String, String>>,
     links: Map<Int, Pair<String, String>> = emptyMap(),
+    details: @Composable () -> Unit = {},
 ) {
     val linkStyles = TextLinkStyles(SpanStyle(color = MaterialTheme.colorScheme.primary, textDecoration = TextDecoration.Underline))
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -534,6 +538,7 @@ private fun FieldGroup(
                 )
             }
         }
+        details()
     }
 }
 
@@ -682,5 +687,189 @@ private fun SentContent(
             }
             Button(onClick = onClose, shapes = ButtonDefaults.shapes()) { Text(stringResource(R.string.done)) }
         }
+    }
+}
+
+@Composable
+private fun publicFields(facts: ReportFacts?): List<Pair<String, String>> =
+    listOf(
+        stringResource(R.string.report_field_app) to BuildConfig.VERSION_NAME,
+        stringResource(R.string.report_field_phone) to "${Build.MANUFACTURER} ${Build.MODEL} (${Build.DEVICE})",
+        stringResource(R.string.report_field_build) to Build.ID,
+        stringResource(R.string.report_field_fingerprint) to Build.FINGERPRINT,
+        stringResource(R.string.report_field_android) to
+            "${Build.VERSION.RELEASE} patch ${Build.VERSION.SECURITY_PATCH}",
+        stringResource(R.string.report_field_root) to
+            stringResource(
+                if (facts?.rootDenied == true) R.string.report_root_denied else R.string.report_root_granted,
+            ),
+        stringResource(R.string.report_field_tweaks) to stringResource(R.string.report_tweaks_value),
+        stringResource(R.string.report_field_framework) to
+            (facts?.framework?.let { "${it.name} ${it.version}" } ?: stringResource(R.string.report_none)),
+        stringResource(R.string.report_field_failed) to
+            (
+                facts
+                    ?.missing
+                    ?.map { m ->
+                        tweakUis.firstOrNull { it.key == m.tweak }?.let { stringResource(it.title) }
+                            ?: m.tweak
+                    }?.joinToString("\n")
+                    ?.ifEmpty { null } ?: stringResource(R.string.report_none)
+            ),
+    )
+
+private val DialogPadding = 24.dp
+private const val DIALOG_LABEL_WEIGHT = 0.4f
+private const val DIALOG_VALUE_WEIGHT = 0.6f
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun ConfirmDialog(
+    preview: ReportPreview,
+    message: String,
+    romCodeName: String?,
+    onSend: () -> Unit,
+    onCancel: () -> Unit,
+) {
+    val facts = preview.facts
+    val noLog = facts.rootDenied
+    val noneText = stringResource(R.string.report_none)
+    BasicAlertDialog(onDismissRequest = onCancel) {
+        Surface(
+            shape = MaterialTheme.shapes.extraLarge,
+            color = MaterialTheme.colorScheme.surfaceContainerHigh,
+            tonalElevation = 6.dp,
+        ) {
+            Column {
+                Column(
+                    Modifier.fillMaxWidth().padding(start = DialogPadding, end = DialogPadding, top = DialogPadding, bottom = 16.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(16.dp),
+                ) {
+                    Icon(Icons.Outlined.Lock, contentDescription = null, tint = MaterialTheme.colorScheme.secondary)
+                    Text(
+                        stringResource(R.string.report_confirm_title),
+                        style = MaterialTheme.typography.headlineSmall,
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier.semantics { heading() },
+                    )
+                    Text(
+                        stringResource(R.string.report_confirm_body),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        textAlign = TextAlign.Center,
+                    )
+                }
+                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                Column(
+                    Modifier
+                        .weight(1f, fill = false)
+                        .verticalScroll(rememberScrollState())
+                        .padding(horizontal = DialogPadding, vertical = 8.dp),
+                ) {
+                    DialogGroupHeader(Icons.Outlined.Lock, stringResource(R.string.report_confirm_private_group))
+                    DialogRow(
+                        stringResource(R.string.report_field_log),
+                        if (noLog) noneText else pluralStringResource(R.plurals.report_lines, preview.logLineCount, preview.logLineCount),
+                    )
+                    Column(Modifier.padding(vertical = 4.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Text(
+                            stringResource(R.string.report_field_message),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                        Text(
+                            message.ifEmpty { noneText },
+                            style = MaterialTheme.typography.bodyMedium,
+                            modifier =
+                                Modifier
+                                    .fillMaxWidth()
+                                    .background(MaterialTheme.colorScheme.surfaceContainerHighest, RoundedCornerShape(12.dp))
+                                    .padding(horizontal = 12.dp, vertical = 10.dp),
+                        )
+                    }
+                    ReportVersionRows(facts)
+                    romCodeName?.let { DialogRow(stringResource(R.string.report_field_rom_code), it) }
+                    DialogGroupHeader(Icons.Outlined.LockOpen, stringResource(R.string.report_confirm_public_group))
+                    publicFields(facts).forEach { (label, value) -> DialogRow(label, value.replace("\n", ", ")) }
+                }
+                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                Row(
+                    Modifier.fillMaxWidth().padding(DialogPadding),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
+                ) {
+                    OutlinedButton(onClick = onCancel, shapes = ButtonDefaults.shapes()) { Text(stringResource(R.string.cancel)) }
+                    Button(onClick = onSend, shapes = ButtonDefaults.shapes()) {
+                        Icon(Icons.Outlined.Lock, contentDescription = null, modifier = Modifier.size(ButtonDefaults.IconSize))
+                        Spacer(Modifier.width(ButtonDefaults.IconSpacing))
+                        Text(stringResource(R.string.report_confirm_send))
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun ReportVersionRows(facts: ReportFacts?) {
+    val context = LocalContext.current
+    val packages = facts?.packages.orEmpty()
+    val hooked by produceState(emptyList<Pair<String, String>>(), packages, context) {
+        value =
+            withContext(Dispatchers.IO) {
+                packages.mapNotNull { pkg ->
+                    runCatching {
+                        val info = context.packageManager.getPackageInfo(pkg, 0)
+                        val label = context.packageManager.getApplicationLabel(info.applicationInfo ?: return@runCatching null).toString()
+                        label to "${info.versionName} (${info.longVersionCode})"
+                    }.getOrNull()
+                }
+            }
+    }
+    Column(Modifier.padding(vertical = 4.dp)) {
+        Text(
+            stringResource(R.string.report_field_versions),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(bottom = 2.dp),
+        )
+        DialogRow(
+            stringResource(R.string.app_name),
+            "${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})",
+            indent = true,
+        )
+        hooked.forEach { (label, version) -> DialogRow(label, version, indent = true) }
+    }
+}
+
+@Composable
+private fun DialogGroupHeader(
+    icon: ImageVector,
+    title: String,
+) {
+    Row(
+        Modifier.padding(top = 12.dp, bottom = 4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        Icon(icon, contentDescription = null, modifier = Modifier.size(16.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(title, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
+}
+
+@Composable
+private fun DialogRow(
+    label: String,
+    value: String,
+    indent: Boolean = false,
+) {
+    Row(Modifier.padding(vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        Text(
+            label,
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.weight(DIALOG_LABEL_WEIGHT).padding(start = if (indent) 12.dp else 0.dp),
+        )
+        Text(value, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(DIALOG_VALUE_WEIGHT))
     }
 }

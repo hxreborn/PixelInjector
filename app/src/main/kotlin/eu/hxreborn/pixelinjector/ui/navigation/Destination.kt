@@ -8,6 +8,11 @@ sealed interface Destination : NavKey {
     data object Dashboard : Destination
 
     @Serializable
+    data class TweakApp(
+        val key: String,
+    ) : Destination
+
+    @Serializable
     data object Targets : Destination
 
     @Serializable

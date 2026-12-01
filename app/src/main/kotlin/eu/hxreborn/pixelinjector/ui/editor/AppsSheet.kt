@@ -107,7 +107,7 @@ fun AppsSheet(
         SheetHeader(stringResource(title), stringResource(description)) {
             Text(
                 pluralStringResource(R.plurals.apps_selected, selected.size, selected.size),
-                style = AppText.meta,
+                style = AppText.tileSupporting,
                 color = MaterialTheme.colorScheme.primary,
                 modifier = Modifier.padding(top = 4.dp),
             )

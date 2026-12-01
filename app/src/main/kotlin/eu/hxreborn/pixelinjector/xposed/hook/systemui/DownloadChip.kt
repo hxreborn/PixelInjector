@@ -519,7 +519,8 @@ private fun place() {
 private fun attach(bar: ViewGroup) {
     iconAreaId = bar.idOf(ICON_AREA_ID)
     statusBar = WeakReference(bar)
-    chip = chip?.takeIf { it.context === bar.context } ?: buildChip(bar.context)
+    bar.statusBarClockColor()?.let { tint = it }
+    chip = (chip?.takeIf { it.context === bar.context } ?: buildChip(bar.context)).also(::applyTint)
     locked = bar.context.getSystemService(KeyguardManager::class.java)?.isKeyguardLocked == true
     place()
     Logger.info("attached tweak=$TWEAK")
@@ -586,7 +587,11 @@ private fun XposedModule.installDownloadChip(cl: ClassLoader): Boolean {
             result
         }
     }
-    installStatusBarTint(bindings.darkChangedCallbacks, TWEAK) { color ->
+    installStatusBarTint(
+        bindings.darkChangedCallbacks,
+        TWEAK,
+        host = { statusBar?.get() },
+    ) { color ->
         tint = color
         chip?.let { view -> view.post { isolateChipCallback(TWEAK, "tint") { applyTint(view) } } }
     }

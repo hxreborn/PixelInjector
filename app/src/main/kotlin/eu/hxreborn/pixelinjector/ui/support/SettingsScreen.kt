@@ -1,8 +1,5 @@
 package eu.hxreborn.pixelinjector.ui.support
 
-import android.content.ClipData
-import android.content.ClipboardManager
-import android.os.Build
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.animateFloat
@@ -46,25 +43,22 @@ import androidx.compose.material.icons.outlined.BugReport
 import androidx.compose.material.icons.outlined.CalendarMonth
 import androidx.compose.material.icons.outlined.Code
 import androidx.compose.material.icons.outlined.Coffee
-import androidx.compose.material.icons.outlined.ContentCopy
 import androidx.compose.material.icons.outlined.Description
 import androidx.compose.material.icons.outlined.Download
 import androidx.compose.material.icons.outlined.ErrorOutline
-import androidx.compose.material.icons.outlined.Extension
 import androidx.compose.material.icons.outlined.FontDownload
 import androidx.compose.material.icons.outlined.Forum
 import androidx.compose.material.icons.outlined.History
 import androidx.compose.material.icons.outlined.Inbox
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.Insights
-import androidx.compose.material.icons.outlined.Key
 import androidx.compose.material.icons.outlined.Lightbulb
 import androidx.compose.material.icons.outlined.NewReleases
 import androidx.compose.material.icons.outlined.Notifications
 import androidx.compose.material.icons.outlined.Refresh
 import androidx.compose.material.icons.outlined.Sell
-import androidx.compose.material.icons.outlined.Smartphone
 import androidx.compose.material.icons.outlined.StarOutline
+import androidx.compose.material.icons.outlined.Verified
 import androidx.compose.material.icons.outlined.VisibilityOff
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.AssistChipDefaults
@@ -96,7 +90,6 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
@@ -111,21 +104,20 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import eu.hxreborn.pixelinjector.BuildConfig
 import eu.hxreborn.pixelinjector.R
 import eu.hxreborn.pixelinjector.support.ReleaseCheck
-import eu.hxreborn.pixelinjector.support.ReportBuilder
 import eu.hxreborn.pixelinjector.support.ReportConfig
 import eu.hxreborn.pixelinjector.support.ReportStatus
 import eu.hxreborn.pixelinjector.support.SentReport
+import eu.hxreborn.pixelinjector.ui.component.COOKIE_SPIN_MS
 import eu.hxreborn.pixelinjector.ui.component.DetailScaffold
+import eu.hxreborn.pixelinjector.ui.component.FULL_TURN
 import eu.hxreborn.pixelinjector.ui.component.PolygonRing
 import eu.hxreborn.pixelinjector.ui.component.SectionGap
 import eu.hxreborn.pixelinjector.ui.component.SectionHeader
-import eu.hxreborn.pixelinjector.ui.component.StateChip
 import eu.hxreborn.pixelinjector.ui.component.Tile
 import eu.hxreborn.pixelinjector.ui.component.TileGap
 import eu.hxreborn.pixelinjector.ui.component.TileLeading
@@ -136,13 +128,13 @@ import eu.hxreborn.pixelinjector.ui.component.tileShape
 import eu.hxreborn.pixelinjector.ui.theme.AppText
 import eu.hxreborn.pixelinjector.ui.util.DateStyle
 import eu.hxreborn.pixelinjector.ui.util.LocalDateStyle
+import eu.hxreborn.pixelinjector.ui.util.LocalReducedMotion
 import eu.hxreborn.pixelinjector.ui.util.fadeResize
 import java.time.LocalDate
 
 private val ChevronSlot = 40.dp
 private val CookieSize = 88.dp
-private const val COOKIE_SPIN_MS = 8_000
-private const val FULL_TURN = 360f
+private val IdentityCookieSize = 48.dp
 private val ConnectedButtonHeight = 52.dp
 private val REPO_URL = "https://github.com/${ReportConfig.repo}"
 private const val KOFI_URL = "https://ko-fi.com/hxreborn"
@@ -252,7 +244,7 @@ fun SettingsScreen(
                 }
             }
             Spacer(Modifier.height(SectionGap))
-            Group(stringResource(R.string.settings_dashboard), 4) { index, shape ->
+            Group(stringResource(R.string.settings_display), 5) { index, shape ->
                 when (index) {
                     0 -> {
                         SwitchTile(
@@ -281,37 +273,31 @@ fun SettingsScreen(
                             shape,
                             Icons.Outlined.Refresh,
                             stringResource(R.string.reload_on_toggle),
-                            stringResource(
-                                if (reloadOnToggle) R.string.reload_on_toggle_on else R.string.reload_on_toggle_off,
-                            ),
+                            stringResource(R.string.reload_on_toggle_summary),
                             reloadOnToggle,
                             actions.onReloadOnToggle,
+                        )
+                    }
+
+                    3 -> {
+                        SwitchTile(
+                            shape,
+                            Icons.Outlined.FontDownload,
+                            stringResource(R.string.use_system_font),
+                            null,
+                            useSystemFont,
+                            actions.onUseSystemFont,
                         )
                     }
 
                     else -> {
                         Tile(shape = shape, onClick = actions.onDateFormat) {
                             TileLeading(Icons.Outlined.CalendarMonth)
-                            TileText(
-                                stringResource(R.string.date_format),
-                                dateStyle.format(LocalDate.now()),
-                                supportingStyle = AppText.meta,
-                            )
+                            TileText(stringResource(R.string.date_format), dateStyle.format(LocalDate.now()))
                             Chevron()
                         }
                     }
                 }
-            }
-            Spacer(Modifier.height(SectionGap))
-            Group(stringResource(R.string.settings_appearance), 1) { _, shape ->
-                SwitchTile(
-                    shape,
-                    Icons.Outlined.FontDownload,
-                    stringResource(R.string.use_system_font),
-                    null,
-                    useSystemFont,
-                    actions.onUseSystemFont,
-                )
             }
             Spacer(Modifier.height(SectionGap))
             Group(stringResource(R.string.settings_support), 3) { index, shape ->
@@ -354,7 +340,6 @@ fun SettingsScreen(
 
 @Composable
 fun AboutScreen(
-    framework: String?,
     actions: AboutActions,
     onBack: () -> Unit,
 ) {
@@ -428,7 +413,6 @@ fun AboutScreen(
                 }
             }
             Spacer(Modifier.height(SectionGap))
-            DeviceGroup(framework)
             ContributorsSection(actions.onOpenUrl)
         }
     }
@@ -500,7 +484,7 @@ private fun VersionTile(
     val hasUpdate = available != null
     val onClick = if (hasUpdate) actions.onUpdate else onCheck
     Tile(shape = shape, onClick = onClick) {
-        TileLeading(Icons.Outlined.NewReleases)
+        TileLeading(if (hasUpdate) Icons.Outlined.NewReleases else Icons.Outlined.Verified)
         val supporting =
             when {
                 available != null -> {
@@ -526,7 +510,7 @@ private fun VersionTile(
             }
         val failed = release is ReleaseCheck.Failed && !hasUpdate
         TileText(
-            stringResource(R.string.settings_version, BuildConfig.VERSION_NAME),
+            stringResource(R.string.settings_update_status),
             supporting,
             supportingColor =
                 when {
@@ -772,69 +756,3 @@ private fun LinkTile(
         }
     }
 }
-
-@Composable
-private fun DeviceGroup(framework: String?) {
-    val context = LocalContext.current
-    val signer = remember { ReportBuilder.installedSigner(context) }
-    val rows =
-        listOfNotNull(
-            framework?.let { Triple(Icons.Outlined.Extension, R.string.settings_framework, it.replace("\n", " · ")) },
-            Triple(Icons.Outlined.Smartphone, R.string.android_build, "${Build.DEVICE} · ${Build.ID}"),
-        )
-    Group(stringResource(R.string.settings_this_device), rows.size + if (signer != null) 1 else 0) { index, shape ->
-        val row = rows.getOrNull(index)
-        if (row != null) {
-            Tile(shape = shape) {
-                TileLeading(row.first)
-                TileText(stringResource(row.second), row.third, supportingStyle = AppText.meta)
-            }
-        } else if (signer != null) {
-            SignerTile(signer, shape)
-        }
-    }
-}
-
-@Composable
-private fun SignerTile(
-    signer: String,
-    shape: RoundedCornerShape,
-) {
-    val context = LocalContext.current
-    val colors = MaterialTheme.colorScheme
-    val isReleaseKey = signer == BuildConfig.REPORT_SIGNER
-    val title = stringResource(R.string.signing_key)
-    var expanded by rememberSaveable { mutableStateOf(false) }
-    Tile(shape = shape, onClick = { expanded = !expanded }) {
-        TileLeading(Icons.Outlined.Key)
-        Column(Modifier.weight(1f)) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(ChipGap)) {
-                Text(title, style = AppText.tileTitle, color = colors.onSurface)
-                if (isReleaseKey) {
-                    StateChip(stringResource(R.string.signing_key_release), colors.primaryContainer, colors.onPrimaryContainer)
-                } else {
-                    StateChip(stringResource(R.string.signing_key_other), colors.errorContainer, colors.onErrorContainer)
-                }
-            }
-            Text(
-                fingerprint(signer),
-                style = AppText.meta,
-                color = colors.onSurfaceVariant,
-                maxLines = if (expanded) Int.MAX_VALUE else 1,
-                overflow = if (expanded) TextOverflow.Clip else TextOverflow.MiddleEllipsis,
-            )
-        }
-        IconButton(shapes = IconButtonDefaults.shapes(), onClick = {
-            context
-                .getSystemService(ClipboardManager::class.java)
-                .setPrimaryClip(ClipData.newPlainText(title, signer))
-        }) {
-            Icon(Icons.Outlined.ContentCopy, contentDescription = stringResource(R.string.copy), tint = colors.onSurfaceVariant)
-        }
-    }
-}
-
-private val ChipGap = 8.dp
-private const val FINGERPRINT_GROUP = 4
-
-private fun fingerprint(hash: String): String = hash.uppercase().chunked(FINGERPRINT_GROUP).joinToString(" ")

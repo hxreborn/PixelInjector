@@ -13,7 +13,7 @@ android {
     compileSdk {
         version =
             release(37) {
-                minorApiLevel = 1
+                minorApiLevel = 2
             }
     }
 
@@ -145,6 +145,10 @@ androidComponents {
 val ktlintCli: Configuration = configurations.create("ktlintCli")
 
 dependencies {
+    constraints {
+        implementation("androidx.compose.foundation:foundation:1.14.0-alpha01")
+        implementation("androidx.compose.foundation:foundation-layout:1.14.0-alpha01")
+    }
     ktlintCli(libs.ktlint.cli)
 
     compileOnly(libs.libxposed.api)

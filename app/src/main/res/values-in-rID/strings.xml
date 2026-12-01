@@ -195,14 +195,10 @@
     <string name="betterfox_reset_confirm">Atur ulang</string>
     <string name="betterfox_reset_done">Pengaturan ulang diminta untuk pembukaan peramban berikutnya</string>
     <string name="betterfox_gecko_channel">Pembaruan mesin peramban</string>
-    <string name="target_not_found">Target tidak ditemukan di %1$s. Buka log modul</string>
     <string name="fingerprint_icon_outside_systemui">ROM ini menampilkan ikon sidik jari di luar SystemUI</string>
-    <string name="tweak_failed">Gagal saat terakhir digunakan. Buka log modul</string>
     <string name="sleep_root_failed">Gagal tidur. Berikan akses root ke %1$s di pengelola root Anda</string>
     <string name="home_app_unsupported">Aplikasi layar utama adalah %1$s. Memerlukan Pixel Launcher atau Launcher3</string>
-    <string name="home_app_not_loaded">%1$s tidak ada dalam cakupan modul. Tambahkan di pengelola Xposed Anda lalu mulai ulang</string>
 
-    <string name="not_bound">Aktifkan modul di pengelola Xposed Anda lalu ketuk di sini</string>
     <string name="first_run">Aktifkan modul di pengelola Xposed Anda lalu mulai ulang perangkat untuk menerapkan</string>
     <string name="rules_format">source:target[:ir,nd]</string>
     <string name="rules_format_help">Paket atau pkg/component. * cocok dengan paket mana pun kecuali diri sendiri. ir mengabaikan hasil. nd membuka dokumen baru</string>
@@ -252,7 +248,6 @@
     <string name="apps_mode_only">Hanya yang dipilih</string>
     <string name="apps_filter_empty">Tidak ada aplikasi yang cocok</string>
     <string name="root_denied">Root ditolak. Berikan akses di pengelola root Anda lalu segarkan</string>
-    <string name="root_missing">Root ditolak. Berikan akses di pengelola root Anda lalu ketuk di sini</string>
     <string name="force_stopped">Menghentikan paksa %1$s</string>
     <string name="log_empty">Tidak ada baris log modul</string>
     <string name="log_search">Cari di log ini</string>
@@ -274,19 +269,17 @@
     <string name="settings">Setelan</string>
     <string name="settings_support">Dukungan</string>
     <string name="settings_updates">Pembaruan</string>
-    <string name="settings_dashboard">Dasbor</string>
+    <string name="settings_display">Tampilan</string>
     <string name="hide_unavailable">Sembunyikan tweak yang tidak tersedia</string>
     <string name="hide_unavailable_summary">Menyembunyikan tweak yang gagal dan hilang</string>
     <string name="show_packages">Tampilkan nama paket</string>
-    <string name="show_packages_summary">Menambahkan paket yang di-hook ke setiap tajuk bagian</string>
+    <string name="show_packages_summary">Menambahkan paket yang di-hook ke setiap baris aplikasi</string>
     <string name="reload_on_toggle">Hot reload saat diubah</string>
-    <string name="reload_on_toggle_on">Setiap sakelar memuat ulang prosesnya. Hot reload memuat ulang semua target yang berjalan</string>
-    <string name="reload_on_toggle_off">Sakelar menambah prosesnya ke hitungan Hot reload. Ketuk untuk menerapkan</string>
+    <string name="reload_on_toggle_summary">Memuat ulang proses aplikasi setiap kali Anda mengubah sakelar</string>
     <string name="settings_about">Tentang</string>
-    <string name="settings_framework">Framework</string>
-    <string name="settings_update_badge">Setelan. Pembaruan tersedia</string>
-    <string name="settings_reply_badge">Setelan. Balasan diperlukan</string>
-    <string name="settings_version">Versi %1$s</string>
+    <string name="settings_update_badge">Pembaruan tersedia</string>
+    <string name="settings_reply_badge">Balasan diperlukan</string>
+    <string name="settings_update_status">Status pembaruan</string>
     <string name="update_up_to_date">Sudah terbaru. Diperiksa %1$s</string>
     <string name="update_never_checked">Belum diperiksa</string>
     <string name="update_checking">Memeriksa pembaruan</string>
@@ -410,7 +403,6 @@
         <item quantity="one">%1$d karakter</item>
         <item quantity="other">%1$d karakter</item>
     </plurals>
-    <string name="report_versions_value">PixelInjector dan aplikasi yang di-hook</string>
     <string name="report_none">Tidak ada</string>
     <string name="report_show_exact">Tampilkan teks persisnya</string>
     <string name="report_hide_exact">Sembunyikan teks persisnya</string>
@@ -457,7 +449,7 @@
     <string name="update_failed_install">Android tidak memasang pembaruan</string>
     <string name="report">Laporkan</string>
     <string name="about_tagline">Perbaikan Pixel yang selalu aktif dalam satu modul Xposed</string>
-    <string name="kofi">Donasi di Ko-fi</string>
+    <string name="kofi">Traktir saya kopi</string>
     <string name="whats_new">Apa yang baru</string>
     <string name="whats_new_summary">Perubahan di %1$s</string>
     <string name="whats_new_title">Apa yang baru di %1$s</string>
@@ -484,11 +476,6 @@
     <string name="source_code">Kode sumber</string>
     <string name="open_issue">Sarankan fitur atau laporkan bug</string>
     <string name="open_issue_summary">Membuka issue di GitHub</string>
-    <string name="settings_this_device">Perangkat ini</string>
-    <string name="android_build">Build Android</string>
-    <string name="signing_key">Kunci penandatanganan</string>
-    <string name="signing_key_release">Rilis</string>
-    <string name="signing_key_other">Tidak resmi</string>
     <string name="date_format">Format tanggal</string>
     <string name="date_style_system">Ikuti bahasa</string>
     <string name="date_style_long">Panjang</string>
@@ -525,6 +512,54 @@
     <string name="now_playing_chip_preview_title">Judul lagu</string>
     <string name="now_playing_chip_opacity">Opasitas chip</string>
     <string name="now_playing_chip_opacity_value">%1$d%%</string>
-    <string name="settings_appearance">Tampilan</string>
     <string name="use_system_font">Gunakan font sistem</string>
+
+    <string name="dashboard_system">Sistem</string>
+    <string name="dashboard_apps">Aplikasi</string>
+    <string name="dashboard_tweak_count">%1$d dari %2$d aktif</string>
+    <string name="dashboard_tweak_count_failed">%1$d dari %2$d aktif. Ada tweak yang gagal</string>
+    <string name="dashboard_not_in_scope">Tidak ada dalam cakupan</string>
+    <plurals name="status_tweaks_failed">
+        <item quantity="one">%d tweak gagal</item>
+        <item quantity="other">%d tweak gagal</item>
+    </plurals>
+    <string name="reload_busy">Memuat ulang</string>
+    <string name="dashboard_module_active">Modul aktif</string>
+
+    <string name="dashboard_search_home">Cari tweak dan aplikasi</string>
+    <string name="dashboard_search_no_match">Tidak ada tweak yang cocok</string>
+    <string name="dashboard_search_in_app">Cari di %1$s</string>
+    <string name="more_options">Opsi lainnya</string>
+    <string name="status_first_run_title">PixelInjector belum aktif</string>
+    <string name="status_not_bound_title">PixelInjector belum dimuat</string>
+    <string name="status_not_bound_body">Aktifkan modul di pengelola Xposed Anda lalu mulai ulang aplikasi</string>
+    <string name="status_restart_action">Mulai ulang PixelInjector</string>
+    <string name="status_root_denied_title">Root ditolak</string>
+    <string name="status_root_denied_body">Berikan akses di pengelola root Anda lalu segarkan</string>
+    <string name="app_not_in_scope_title">%1$s tidak ada dalam cakupan</string>
+    <string name="app_not_in_scope_body">Tambahkan di pengelola Xposed Anda lalu mulai ulang %1$s</string>
+    <string name="report_confirm_title">Kirim laporan terenkripsi?</string>
+    <string name="report_confirm_body">Tidak ada yang keluar dari ponsel sampai Anda mengetuk Kirim. Detail perangkat dikirim terbaca agar situs laporan dapat mengelompokkan duplikat dan membuka isu</string>
+    <string name="report_confirm_private_group">Terenkripsi ujung ke ujung, hanya pengembang yang dapat membaca</string>
+    <string name="report_confirm_public_group">Dapat dibaca situs laporan</string>
+    <string name="report_confirm_send">Kirim</string>
+    <string name="tweak_error_target_not_found">Target tidak ditemukan di %1$s</string>
+    <string name="tweak_error_failed">Gagal saat terakhir dipakai</string>
+    <string name="tweak_value_all_apps">Semua aplikasi</string>
+    <plurals name="tweak_value_skips_apps">
+        <item quantity="one">Lewati %d aplikasi</item>
+        <item quantity="other">Lewati %d aplikasi</item>
+    </plurals>
+    <plurals name="tweak_value_only_apps">
+        <item quantity="one">Hanya %d aplikasi</item>
+        <item quantity="other">Hanya %d aplikasi</item>
+    </plurals>
+    <plurals name="tweak_value_apps">
+        <item quantity="one">%d aplikasi</item>
+        <item quantity="other">%d aplikasi</item>
+    </plurals>
+    <plurals name="tweak_value_rules">
+        <item quantity="one">%d aturan</item>
+        <item quantity="other">%d aturan</item>
+    </plurals>
 </resources>
