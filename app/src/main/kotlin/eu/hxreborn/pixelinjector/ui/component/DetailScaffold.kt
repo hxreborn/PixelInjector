@@ -46,11 +46,7 @@ fun DetailScaffold(
         modifier = modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
         contentWindowInsets = WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal),
         topBar = {
-            val navigationIcon: @Composable () -> Unit = {
-                IconButton(onClick = onBack, shapes = IconButtonDefaults.shapes()) {
-                    Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.navigate_up))
-                }
-            }
+            val navigationIcon: @Composable () -> Unit = { BackButton(onBack) }
             if (compactHeight()) {
                 TopAppBar(
                     title = { Text(title) },
@@ -77,5 +73,13 @@ fun DetailScaffold(
                     .padding(innerPadding)
                     .consumeWindowInsets(innerPadding),
         ) { content(contentPadding) }
+    }
+}
+
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+internal fun BackButton(onBack: () -> Unit) {
+    IconButton(onClick = onBack, shapes = IconButtonDefaults.shapes()) {
+        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.navigate_up))
     }
 }

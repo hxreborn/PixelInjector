@@ -11,7 +11,7 @@
   <a href="#install"><img src="https://img.shields.io/badge/Android-14%2B-3DDC84?style=for-the-badge&logo=android&logoColor=white" alt="Android 14+"></a>
 </p>
 
-Pixel tweaks for Xposed, each behind its own switch. Switches apply live and updates hot reload.
+<p align="center">Pixel tweaks for Xposed, each behind its own switch. Switches apply live and updates hot reload.</p>
 
 > [!NOTE]
 > I build and test it on Pixel phones. On other ROMs a tweak can miss its target. For LineageOS and other ROMs with public source, I fix the tweak from that source. A closed ROM like HyperOS, One UI or ColorOS has no source to read, so the fix needs that ROM's own SystemUI or `services.jar`.
@@ -22,8 +22,8 @@ Pixel tweaks for Xposed, each behind its own switch. Switches apply live and upd
 <table>
   <tr>
     <td><img src="https://raw.githubusercontent.com/hxreborn/PixelInjector/main/assets/screenshots/dashboard.webp" width="240" alt="Dashboard"></td>
+    <td><img src="https://raw.githubusercontent.com/hxreborn/PixelInjector/main/assets/screenshots/systemui.webp" width="240" alt="System UI tweaks"></td>
     <td><img src="https://raw.githubusercontent.com/hxreborn/PixelInjector/main/assets/screenshots/settings.webp" width="240" alt="Settings"></td>
-    <td><img src="https://raw.githubusercontent.com/hxreborn/PixelInjector/main/assets/screenshots/reports.webp" width="240" alt="Your reports"></td>
   </tr>
   <tr>
     <td><img src="https://raw.githubusercontent.com/hxreborn/PixelInjector/main/assets/screenshots/report.webp" width="240" alt="Report a bug"></td>

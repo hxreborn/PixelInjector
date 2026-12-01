@@ -102,17 +102,40 @@ internal fun resolveStatusBarTint(cl: ClassLoader): List<Method> =
 internal fun XposedModule.installStatusBarTint(
     methods: List<Method>,
     tweak: String,
+    host: () -> View?,
     onTint: (Int) -> Unit,
 ) {
     for (method in methods) {
         hook(method).intercept { chain ->
             val result = chain.proceed()
             isolateChipCallback(tweak, "tint") {
-                onTint((chain.thisObject as? TextView)?.currentTextColor ?: chain.getArg(2) as Int)
+                val clock = chain.thisObject as? TextView
+                val bar = host()
+                if (clock == null || bar == null || clock.isInside(bar)) {
+                    onTint(clock?.currentTextColor ?: chain.getArg(2) as Int)
+                }
             }
             result
         }
     }
+}
+
+internal fun View.statusBarClockColor(): Int? {
+    if (javaClass.name == CLOCK) return (this as? TextView)?.currentTextColor
+    val group = this as? ViewGroup ?: return null
+    for (index in 0 until group.childCount) {
+        group.getChildAt(index).statusBarClockColor()?.let { return it }
+    }
+    return null
+}
+
+private fun View.isInside(host: View): Boolean {
+    var view: View? = this
+    while (view != null) {
+        if (view === host) return true
+        view = view.parent as? View
+    }
+    return false
 }
 
 internal inline fun isolateChipCallback(

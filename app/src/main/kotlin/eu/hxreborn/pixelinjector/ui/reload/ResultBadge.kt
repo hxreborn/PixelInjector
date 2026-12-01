@@ -36,7 +36,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import eu.hxreborn.pixelinjector.ui.component.PolygonRing
-import eu.hxreborn.pixelinjector.ui.util.rememberReducedMotion
+import eu.hxreborn.pixelinjector.ui.util.LocalReducedMotion
 import kotlinx.coroutines.delay
 import kotlin.math.roundToInt
 
@@ -105,7 +105,7 @@ fun ResultBadge(
 
     val ring = remember { PolygonRing(BadgePolygons) }
     val reloading = status == ReloadStatus.RELOADING
-    val reducedMotion = rememberReducedMotion()
+    val reducedMotion = LocalReducedMotion.current
     var step by remember { mutableIntStateOf(status.restIndex) }
     LaunchedEffect(status, reducedMotion) {
         if (reloading && !reducedMotion) {

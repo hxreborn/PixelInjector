@@ -10,6 +10,8 @@ import android.provider.Settings
 import androidx.activity.compose.LocalActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
@@ -64,7 +66,12 @@ import eu.hxreborn.pixelinjector.ui.betterfox.BetterfoxRunSheet
 import eu.hxreborn.pixelinjector.ui.betterfox.BetterfoxScreen
 import eu.hxreborn.pixelinjector.ui.betterfox.shareIntent
 import eu.hxreborn.pixelinjector.ui.dashboard.DashboardActions
+import eu.hxreborn.pixelinjector.ui.dashboard.DashboardEntry
+import eu.hxreborn.pixelinjector.ui.dashboard.DashboardMotion
 import eu.hxreborn.pixelinjector.ui.dashboard.DashboardScreen
+import eu.hxreborn.pixelinjector.ui.dashboard.TweakAppPending
+import eu.hxreborn.pixelinjector.ui.dashboard.TweakAppScreen
+import eu.hxreborn.pixelinjector.ui.dashboard.dashboardModel
 import eu.hxreborn.pixelinjector.ui.editor.AppsSheet
 import eu.hxreborn.pixelinjector.ui.editor.DownloadChipSheet
 import eu.hxreborn.pixelinjector.ui.editor.EmptyShadeSheet
@@ -87,6 +94,7 @@ import eu.hxreborn.pixelinjector.ui.support.SettingsActions
 import eu.hxreborn.pixelinjector.ui.support.SettingsScreen
 import eu.hxreborn.pixelinjector.ui.support.UpdateSheet
 import eu.hxreborn.pixelinjector.ui.support.WhatsNewSheet
+import eu.hxreborn.pixelinjector.ui.util.LocalReducedMotion
 import eu.hxreborn.pixelinjector.ui.viewmodel.MainViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.filterNotNull
@@ -97,12 +105,21 @@ private const val ENTERING_SCREEN_ABOVE = 1f
 private const val LEAVING_SCREEN_BELOW = -1f
 private const val PREDICTIVE_INITIAL_SCALE = 0.95f
 private const val PREDICTIVE_EXIT_SCALE = 0.9f
+private val StaticTransition = EnterTransition.None togetherWith ExitTransition.None
 
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun AppNavHost(
     viewModel: MainViewModel,
     modifier: Modifier = Modifier,
+) {
+    DashboardMotion { AppNavigation(viewModel, modifier) }
+}
+
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+private fun AppNavigation(
+    viewModel: MainViewModel,
+    modifier: Modifier,
 ) {
     val backStack = rememberNavBackStack(Destination.Dashboard)
     val testNavigation by viewModel.testNavigation.collectAsStateWithLifecycle()
@@ -116,6 +133,7 @@ fun AppNavHost(
     val dashboard by viewModel.dashboard.collectAsStateWithLifecycle()
     val hideUnavailable by viewModel.hideUnavailable.collectAsStateWithLifecycle()
     val showPackages by viewModel.showPackages.collectAsStateWithLifecycle()
+    val dashboardModel = dashboardModel(dashboard, hideUnavailable, showPackages)
     val useSystemFont by viewModel.useSystemFont.collectAsStateWithLifecycle()
     val dateStyle by viewModel.dateStyle.collectAsStateWithLifecycle()
     val prefs by viewModel.prefs.collectAsStateWithLifecycle()
@@ -189,11 +207,13 @@ fun AppNavHost(
                 onSlide = viewModel::save,
                 onRestart = viewModel::restart,
                 onRefresh = {
+                    viewModel.refreshPackages()
                     viewModel.refreshTargets()
                     viewModel.refreshModuleLog()
                     viewModel.refreshLauncherApps()
                 },
                 onOpen = { push(it) },
+                onOpenApp = { push(Destination.TweakApp(it)) },
                 onHotReload = {
                     when {
                         viewModel.reloadOnToggle.value -> viewModel.hotReloadAll()
@@ -209,17 +229,23 @@ fun AppNavHost(
                 onReport = { openReport(Destination.Report(tweak = it)) },
                 onUpdate = { push(Destination.Update) },
                 onLater = { viewModel.support.postponeUpdate(it) },
-                onResumeSupport = viewModel::onResumeSupport,
                 onConsumeUpdateNotice = viewModel::consumeUpdatedNotice,
             )
         }
+    var resumedBefore by rememberSaveable { mutableStateOf(false) }
+    LifecycleResumeEffect(viewModel) {
+        if (resumedBefore) actions.onRefresh() else resumedBefore = true
+        viewModel.onResumeSupport()
+        onPauseOrDispose {}
+    }
+    val reducedMotion = LocalReducedMotion.current
     val slideDistance = with(LocalDensity.current) { SlideDistance.roundToPx() }
     val spatialSpec = MaterialTheme.motionScheme.fastSpatialSpec<IntOffset>()
     val scaleSpec = MaterialTheme.motionScheme.fastSpatialSpec<Float>()
     val effectsSpec = MaterialTheme.motionScheme.fastEffectsSpec<Float>()
 
     val enterFromEnd = slideInHorizontally(spatialSpec) { slideDistance } + fadeIn(effectsSpec)
-    val exitToStart = slideOutHorizontally(spatialSpec) { -slideDistance }
+    val exitToStart = slideOutHorizontally(spatialSpec) { -slideDistance } + fadeOut(effectsSpec)
     val enterFromStart = slideInHorizontally(spatialSpec) { -slideDistance }
     val exitToEnd = slideOutHorizontally(spatialSpec) { slideDistance } + fadeOut(effectsSpec)
     val forward = (enterFromEnd togetherWith exitToStart).apply { targetContentZIndex = ENTERING_SCREEN_ABOVE }
@@ -235,28 +261,52 @@ fun AppNavHost(
         backStack = backStack,
         onBack = { if (backStack.size > 1) backStack.removeLastOrNull() },
         sceneStrategies = listOf(sheetStrategy),
-        transitionSpec = { forward },
-        popTransitionSpec = { back },
-        predictivePopTransitionSpec = { predictiveBack },
+        transitionSpec = { if (reducedMotion) StaticTransition else forward },
+        popTransitionSpec = { if (reducedMotion) StaticTransition else back },
+        predictivePopTransitionSpec = { if (reducedMotion) StaticTransition else predictiveBack },
         entryProvider =
             entryProvider<NavKey> {
                 entry<Destination.Dashboard> {
-                    DashboardScreen(
-                        state = dashboard,
-                        support = support,
-                        updatedNotice = updatedNotice,
-                        targetsOpen = targetsOpen,
-                        hideUnavailable = hideUnavailable,
-                        showPackages = showPackages,
-                        actions = actions,
-                        quietReloading = run?.let { it.quiet && !it.done } == true,
-                    )
-                    run?.let { current ->
-                        if (current.quiet && current.succeeded) {
-                            LaunchedEffect(current) { viewModel.dismissHotReload() }
-                        } else if (!current.quiet || current.done) {
-                            ProgressSheet(current, onCancel = viewModel::cancelHotReload, onClose = viewModel::dismissHotReload)
+                    DashboardEntry {
+                        DashboardScreen(
+                            state = dashboard,
+                            support = support,
+                            updatedNotice = updatedNotice,
+                            targetsOpen = targetsOpen,
+                            model = dashboardModel,
+                            actions = actions,
+                            reloading = run?.done == false,
+                            active = backStack.lastOrNull() == Destination.Dashboard,
+                        )
+                    }
+                }
+                entry<Destination.TweakApp> { destination ->
+                    val section = dashboardModel.sections.firstOrNull { it.key == destination.key }
+                    val onBack = { if (backStack.lastOrNull() == destination) backStack.removeLastOrNull() }
+                    if (section != null) {
+                        DashboardEntry {
+                            TweakAppScreen(
+                                section = section,
+                                errors = dashboardModel.errors,
+                                failing = dashboardModel.failing,
+                                state = dashboard,
+                                support = support,
+                                targetsOpen = targetsOpen,
+                                reloading = run?.done == false,
+                                actions = actions,
+                                onBack = onBack,
+                                active = backStack.lastOrNull() == destination,
+                            )
                         }
+                    } else {
+                        TweakAppPending(
+                            state = dashboard,
+                            support = support,
+                            targetsOpen = targetsOpen,
+                            reloading = run?.done == false,
+                            actions = actions,
+                            onBack = onBack,
+                        )
                     }
                 }
                 entry<Destination.Targets>(metadata = BottomSheetSceneStrategy.bottomSheet()) {
@@ -549,9 +599,7 @@ fun AppNavHost(
                                 onHideUnavailable = viewModel::setHideUnavailable,
                                 onShowPackages = viewModel::setShowPackages,
                                 onReloadOnToggle = viewModel::setReloadOnToggle,
-                                onModuleLog = {
-                                    push(Destination.ModuleLog)
-                                },
+                                onModuleLog = { push(Destination.ModuleLog) },
                                 onUseSystemFont = viewModel::setUseSystemFont,
                                 onDateFormat = { push(Destination.DateFormat) },
                                 onAbout = { push(Destination.About) },
@@ -561,7 +609,6 @@ fun AppNavHost(
                 }
                 entry<Destination.About> {
                     AboutScreen(
-                        framework = support.framework,
                         actions =
                             AboutActions(
                                 onWhatsNew = { push(Destination.WhatsNew) },
@@ -659,4 +706,13 @@ fun AppNavHost(
                 }
             },
     )
+    run?.let { current ->
+        val top = backStack.lastOrNull()
+        val host = top is Destination.Dashboard || top is Destination.TweakApp || top is Destination.Targets
+        if (current.quiet && current.succeeded) {
+            LaunchedEffect(current) { viewModel.dismissHotReload() }
+        } else if (host && (!current.quiet || current.done)) {
+            ProgressSheet(current, onCancel = viewModel::cancelHotReload, onClose = viewModel::dismissHotReload)
+        }
+    }
 }

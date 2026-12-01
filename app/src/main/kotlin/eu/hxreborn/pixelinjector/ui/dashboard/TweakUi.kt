@@ -1,9 +1,9 @@
 package eu.hxreborn.pixelinjector.ui.dashboard
 
+import android.content.res.Resources
 import android.os.Build
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.AddToHomeScreen
-import androidx.compose.material.icons.outlined.Android
 import androidx.compose.material.icons.outlined.AppShortcut
 import androidx.compose.material.icons.outlined.BatteryChargingFull
 import androidx.compose.material.icons.outlined.Bedtime
@@ -31,6 +31,7 @@ import androidx.compose.material.icons.outlined.PushPin
 import androidx.compose.material.icons.outlined.Refresh
 import androidx.compose.material.icons.outlined.Screenshot
 import androidx.compose.material.icons.outlined.SearchOff
+import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material.icons.outlined.Timer
 import androidx.compose.material.icons.outlined.TouchApp
 import androidx.compose.material.icons.outlined.Tune
@@ -72,7 +73,7 @@ class TweakEditor(
     val title: Int,
     val description: Int?,
     val destination: Destination,
-    val summary: (AppPrefs) -> String,
+    val summary: (AppPrefs, Resources) -> String,
 )
 
 private const val PERCENT_MAX = 100
@@ -127,7 +128,14 @@ val tweakUis: List<TweakUi> =
                     R.string.tweak_pill_shot_apps,
                     null,
                     Destination.PillShotApps,
-                ) { it[Prefs.PILL_SHOT_APPS].size.toString() },
+                ) { prefs, resources ->
+                    val count = prefs[Prefs.PILL_SHOT_APPS].size
+                    when {
+                        count == 0 -> resources.getString(R.string.tweak_value_all_apps)
+                        prefs[Prefs.PILL_SHOT_ONLY_SELECTED] -> resources.getQuantityString(R.plurals.tweak_value_only_apps, count, count)
+                        else -> resources.getQuantityString(R.plurals.tweak_value_skips_apps, count, count)
+                    }
+                },
         ),
         TweakUi(
             "ScreenshotSound",
@@ -142,7 +150,12 @@ val tweakUis: List<TweakUi> =
             R.string.tweak_empty_shade,
             R.string.tweak_empty_shade_desc,
             TweakGroup.SYSTEM_UI,
-            editor = TweakEditor(R.string.tweak_empty_shade_edit, null, Destination.EmptyShadeEditor) { it[Prefs.EMPTY_SHADE_TEXT] },
+            editor =
+                TweakEditor(
+                    R.string.tweak_empty_shade_edit,
+                    null,
+                    Destination.EmptyShadeEditor,
+                ) { prefs, _ -> prefs[Prefs.EMPTY_SHADE_TEXT] },
             minSdk = Build.VERSION_CODES.CINNAMON_BUN,
         ),
         TweakUi(
@@ -189,8 +202,8 @@ val tweakUis: List<TweakUi> =
             R.string.tweak_now_playing_chip_desc,
             TweakGroup.SYSTEM_UI,
             editor =
-                TweakEditor(R.string.tweak_now_playing_chip_edit, null, Destination.NowPlayingChipEditor) {
-                    it[Prefs.NOW_PLAYING_CHIP_SIDE].replaceFirstChar(Char::uppercase)
+                TweakEditor(R.string.tweak_now_playing_chip_edit, null, Destination.NowPlayingChipEditor) { prefs, _ ->
+                    prefs[Prefs.NOW_PLAYING_CHIP_SIDE].replaceFirstChar(Char::uppercase)
                 },
         ),
         TweakUi(
@@ -200,8 +213,8 @@ val tweakUis: List<TweakUi> =
             R.string.tweak_download_chip_desc,
             TweakGroup.SYSTEM_UI,
             editor =
-                TweakEditor(R.string.tweak_download_chip_edit, null, Destination.DownloadChipEditor) {
-                    it[Prefs.DOWNLOAD_CHIP_SIDE].replaceFirstChar(Char::uppercase)
+                TweakEditor(R.string.tweak_download_chip_edit, null, Destination.DownloadChipEditor) { prefs, _ ->
+                    prefs[Prefs.DOWNLOAD_CHIP_SIDE].replaceFirstChar(Char::uppercase)
                 },
         ),
         TweakUi(
@@ -211,8 +224,8 @@ val tweakUis: List<TweakUi> =
             R.string.tweak_fingerprint_icon_desc,
             TweakGroup.SYSTEM_UI,
             editor =
-                TweakEditor(R.string.tweak_fingerprint_icon_edit, null, Destination.FingerprintIconEditor) {
-                    it[Prefs.FINGERPRINT_ICON_STYLE].substringBefore(':').ifEmpty { "stock" }.replaceFirstChar(Char::uppercase)
+                TweakEditor(R.string.tweak_fingerprint_icon_edit, null, Destination.FingerprintIconEditor) { prefs, _ ->
+                    prefs[Prefs.FINGERPRINT_ICON_STYLE].substringBefore(':').ifEmpty { "stock" }.replaceFirstChar(Char::uppercase)
                 },
         ),
         TweakUi(
@@ -259,8 +272,13 @@ val tweakUis: List<TweakUi> =
             R.string.tweak_new_task_desc,
             TweakGroup.SYSTEM,
             editor =
-                TweakEditor(R.string.tweak_new_task_rules, R.string.tweak_new_task_rules_desc, Destination.RulesEditor) { prefs ->
-                    prefs[Prefs.NEW_TASK_RULES].lines().count { it.isNotBlank() }.toString()
+                TweakEditor(
+                    R.string.tweak_new_task_rules,
+                    R.string.tweak_new_task_rules_desc,
+                    Destination.RulesEditor,
+                ) { prefs, resources ->
+                    val count = prefs[Prefs.NEW_TASK_RULES].lines().count { it.isNotBlank() }
+                    resources.getQuantityString(R.plurals.tweak_value_rules, count, count)
                 },
         ),
         TweakUi(
@@ -269,7 +287,11 @@ val tweakUis: List<TweakUi> =
             R.string.tweak_clipboard,
             R.string.tweak_clipboard_desc,
             TweakGroup.SYSTEM,
-            editor = TweakEditor(R.string.tweak_clipboard_apps, null, Destination.AppsEditor) { it[Prefs.CLIPBOARD_APPS].size.toString() },
+            editor =
+                TweakEditor(R.string.tweak_clipboard_apps, null, Destination.AppsEditor) { prefs, resources ->
+                    val count = prefs[Prefs.CLIPBOARD_APPS].size
+                    resources.getQuantityString(R.plurals.tweak_value_apps, count, count)
+                },
         ),
         TweakUi(
             "CrtScreenOff",
@@ -447,7 +469,7 @@ fun tweakSymbol(key: String): ImageVector? = moduleIcons[key]?.let { ImageVector
 val groupSymbols: Map<TweakGroup, ImageVector> =
     mapOf(
         TweakGroup.SYSTEM_UI to Icons.Outlined.PhoneAndroid,
-        TweakGroup.SYSTEM to Icons.Outlined.Android,
+        TweakGroup.SYSTEM to Icons.Outlined.Settings,
         TweakGroup.LAUNCHER to Icons.Outlined.Home,
         TweakGroup.GBOARD to Icons.Outlined.Keyboard,
         TweakGroup.DIALER to Icons.Outlined.Call,

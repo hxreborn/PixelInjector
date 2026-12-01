@@ -13,6 +13,9 @@ import androidx.graphics.shapes.RoundedPolygon
 import kotlin.math.floor
 import kotlin.math.max
 
+internal const val COOKIE_SPIN_MS = 8_000
+internal const val FULL_TURN = 360f
+
 class PolygonRing(
     polygons: List<RoundedPolygon>,
 ) {
