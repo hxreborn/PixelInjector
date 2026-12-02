@@ -51,10 +51,9 @@ private const val SLIDER_VIEW_MODEL =
     "com.android.systemui.brightness.ui.viewmodel.BrightnessSliderViewModel"
 private const val SLIDER_LAMBDA = "$SLIDER_KT\$\$ExternalSyntheticLambda"
 private const val MAX_SLIDER_LAMBDA_INDEX = 40
-private const val SLIDER_MODIFIER_ARG = 9
+private const val FORCE_RECOMPOSE_FLAG = 0b1
 private const val COMPOSER = "androidx.compose.runtime.Composer"
 private const val COMPOSITION_LOCAL = "androidx.compose.runtime.CompositionLocal"
-private const val ANIMATE_AS_STATE = "androidx.compose.animation.core.AnimateAsState"
 private const val COMPOSE_MODIFIER = "androidx.compose.ui.Modifier"
 private const val SHAPE = "androidx.compose.ui.graphics.Shape"
 private const val ALIGNMENT = "androidx.compose.ui.Alignment"
@@ -81,6 +80,7 @@ private const val DP = "androidx.compose.ui.unit.Dp"
 private const val IMAGE_BITMAP = "androidx.compose.ui.graphics.AndroidImageBitmap"
 private const val FUNCTION0 = "kotlin.jvm.functions.Function0"
 private const val FUNCTION2 = "kotlin.jvm.functions.Function2"
+private const val INT_RANGE = "kotlin.ranges.IntRange"
 private const val SETTINGS_PACKAGE = "com.android.settings"
 private const val SETTINGS_LABEL = "auto_brightness_title"
 private const val AUTO_BRIGHTNESS_CONFIG = "config_automatic_brightness_available"
@@ -102,13 +102,7 @@ private const val MANUAL_PATH =
 
 @Volatile private var current: SliderBindings? = null
 
-private class ContainerPass(
-    var withButton: Boolean,
-) {
-    var sliderComposed = false
-}
-
-private val containerPass = ThreadLocal<ContainerPass?>()
+private val hostPass = ThreadLocal<Boolean?>()
 
 private inline fun <T> isolated(
     failure: String,
@@ -198,7 +192,9 @@ private class ButtonIcons(
 
 private class SliderBindings(
     val slider: Method,
-    val content: Method,
+    val modifierArg: Int,
+    val composerArg: Int,
+    val host: Method,
     val trigger: RecomposeTrigger,
     private val currentApplication: Method,
     private val modifierCompanion: Any,
@@ -244,6 +240,9 @@ private class SliderBindings(
     @Volatile private var view: WeakReference<View>? = null
 
     private var onClick: Any? = null
+
+    fun isRestart(args: List<Any?>): Boolean =
+        (args[composerArg + 1] as Int) and FORCE_RECOMPOSE_FLAG != 0
 
     fun shouldShow(): Boolean =
         !failed && (available ?: autoBrightnessAvailable().also { available = it })
@@ -393,11 +392,22 @@ private class SliderBindings(
             val modifier = cl.loadClass(COMPOSE_MODIFIER)
             val shape = cl.loadClass(SHAPE)
             val float = Float::class.javaPrimitiveType
+            val sliderKt = cl.loadClass(SLIDER_KT)
+            val viewModel = cl.loadClass(SLIDER_VIEW_MODEL)
+            val intRange = cl.loadClass(INT_RANGE)
             val slider =
-                cl.loadClass(SLIDER_KT).requiredMethods("BrightnessSlider").singleOrNull {
-                    it.parameterTypes.getOrNull(SLIDER_MODIFIER_ARG) == modifier &&
-                        composer in it.parameterTypes
-                } ?: throw NoSuchMethodException("BrightnessSliderKt.BrightnessSlider(Modifier)")
+                sliderKt.declaredMethods
+                    .singleOrNull {
+                        val params = it.parameterTypes
+                        intRange in params &&
+                            composer in params &&
+                            params.getOrNull(params.indexOf(composer) + 1) ==
+                            Int::class.javaPrimitiveType &&
+                            params.count { type -> type == modifier } == 1
+                    }?.apply { isAccessible = true }
+                    ?: throw NoSuchMethodException(
+                        "BrightnessSliderKt.BrightnessSlider(IntRange,Modifier)",
+                    )
             val alignmentCompanion = cl.loadClass(ALIGNMENT_COMPANION)
             val centerEndField = alignmentCompanion.requiredField("CenterEnd")
             val centerEnd =
@@ -428,10 +438,17 @@ private class SliderBindings(
             val colorScheme = cl.loadClass(COLOR_SCHEME)
             val androidColorScheme = cl.loadClass(ANDROID_COLOR_SCHEME)
             val compositionLocal = cl.loadClass(COMPOSITION_LOCAL)
-            val animateAsState = cl.loadClass(ANIMATE_AS_STATE)
+            val animateColor =
+                cl
+                    .loadClass(
+                        COLOR_ANIMATION_KT,
+                    ).requiredMethods("animateColorAsState-euL9pac")
+                    .single()
             return SliderBindings(
                 slider = slider,
-                content = containerContent(cl),
+                modifierArg = slider.parameterTypes.indexOf(modifier),
+                composerArg = slider.parameterTypes.indexOf(composer),
+                host = contentLambda(cl, viewModel) ?: container(sliderKt, viewModel, composer),
                 trigger = RecomposeTrigger.resolve(cl),
                 currentApplication =
                     Class
@@ -463,19 +480,14 @@ private class SliderBindings(
                         .loadClass(
                             ROUNDED_CORNER_SHAPE_KT,
                         ).requiredMethod("RoundedCornerShape-0680j_4", float),
-                animateColor =
-                    cl
-                        .loadClass(
-                            COLOR_ANIMATION_KT,
-                        ).requiredMethods("animateColorAsState-euL9pac")
-                        .single(),
+                animateColor = animateColor,
                 animateDp =
                     cl
                         .loadClass(
                             ANIMATE_AS_STATE_KT,
                         ).requiredMethods("animateDpAsState-AjpBEmI")
                         .single(),
-                animatedValue = animateAsState.getMethod("getValue"),
+                animatedValue = animateColor.returnType.getMethod("getValue"),
                 icon = icon,
                 newImageBitmap = image.getConstructor(Bitmap::class.java),
                 colorScheme =
@@ -510,23 +522,33 @@ private class SliderBindings(
             )
         }
 
-        private fun containerContent(cl: ClassLoader): Method {
-            val viewModel = cl.loadClass(SLIDER_VIEW_MODEL)
+        private fun container(
+            sliderKt: Class<*>,
+            viewModel: Class<*>,
+            composer: Class<*>,
+        ): Method =
+            sliderKt.declaredMethods
+                .singleOrNull { viewModel in it.parameterTypes && composer in it.parameterTypes }
+                ?.apply { isAccessible = true }
+                ?: throw NoSuchMethodException(
+                    "BrightnessSliderKt.BrightnessSliderContainer(ViewModel)",
+                )
+
+        private fun contentLambda(
+            cl: ClassLoader,
+            viewModel: Class<*>,
+        ): Method? {
             val function2 = cl.loadClass(FUNCTION2)
             val lambda =
                 (0..MAX_SLIDER_LAMBDA_INDEX)
                     .mapNotNull { index ->
-                        try {
-                            cl.loadClass("$SLIDER_LAMBDA$index")
-                        } catch (_: ClassNotFoundException) {
-                            null
-                        }
+                        orNullIfMissing { cl.loadClass("$SLIDER_LAMBDA$index") }
                     }.singleOrNull { type ->
                         val fields = type.declaredFields.map { it.type }
                         function2.isAssignableFrom(type) &&
                             viewModel in fields &&
                             Context::class.java in fields
-                    } ?: throw NoSuchMethodException("BrightnessSliderContainer content lambda")
+                    } ?: return null
             return lambda.requiredMethod("invoke", Any::class.java, Any::class.java)
         }
     }
@@ -573,38 +595,31 @@ private fun XposedModule.installAutoBrightness(cl: ClassLoader): Boolean {
             return false
         }
     Logger.info(
-        "resolved tweak=$TWEAK members=${bindings.content.signature()},${bindings.slider.signature()}",
+        "resolved tweak=$TWEAK members=${bindings.host.signature()},${bindings.slider.signature()}",
     )
     current = bindings
     hook(bindings.slider).intercept { chain ->
-        val pass = containerPass.get() ?: return@intercept chain.proceed()
-        pass.sliderComposed = true
-        if (!pass.withButton) return@intercept chain.proceed()
-        val args = chain.args.toTypedArray<Any?>()
-        val slotted = isolated("slot", null) { bindings.withButtonSlot(args[SLIDER_MODIFIER_ARG]) }
-        if (slotted == null) {
-            pass.withButton = false
-            return@intercept chain.proceed()
-        }
-        args[SLIDER_MODIFIER_ARG] = slotted
-        chain.proceed(args)
-    }
-    hook(bindings.content).intercept { chain ->
+        val withButton = hostPass.get() ?: return@intercept chain.proceed()
+        if (bindings.isRestart(chain.args)) return@intercept chain.proceed()
         isolated("read", Unit) { bindings.trigger.read() }
-        val pass =
-            ContainerPass(switch.enabled && isolated("available", false) { bindings.shouldShow() })
-        val outer = containerPass.get()
-        containerPass.set(pass)
-        val result =
-            try {
-                chain.proceed()
-            } finally {
-                containerPass.set(outer)
-            }
-        if (pass.withButton && pass.sliderComposed) {
-            isolated("emit", Unit) { bindings.emitButton(chain.args[0]) }
-        }
+        if (!withButton) return@intercept chain.proceed()
+        val args = chain.args.toTypedArray<Any?>()
+        val slotted =
+            isolated("slot", null) { bindings.withButtonSlot(args[bindings.modifierArg]) }
+                ?: return@intercept chain.proceed()
+        args[bindings.modifierArg] = slotted
+        val result = chain.proceed(args)
+        isolated("emit", Unit) { bindings.emitButton(args[bindings.composerArg]) }
         result
+    }
+    hook(bindings.host).intercept { chain ->
+        val outer = hostPass.get()
+        hostPass.set(switch.enabled && isolated("available", false) { bindings.shouldShow() })
+        try {
+            chain.proceed()
+        } finally {
+            hostPass.set(outer)
+        }
     }
     return true
 }
