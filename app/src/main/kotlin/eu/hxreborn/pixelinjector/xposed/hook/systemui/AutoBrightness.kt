@@ -26,6 +26,7 @@ import androidx.core.graphics.PathParser
 import eu.hxreborn.pixelinjector.Target
 import eu.hxreborn.pixelinjector.prefs.Prefs
 import eu.hxreborn.pixelinjector.util.member
+import eu.hxreborn.pixelinjector.util.orNullIfMissing
 import eu.hxreborn.pixelinjector.util.reason
 import eu.hxreborn.pixelinjector.util.requiredField
 import eu.hxreborn.pixelinjector.util.requiredMethod
@@ -558,6 +559,12 @@ private fun settingsLabel(context: Context): String? =
     }
 
 private fun XposedModule.installAutoBrightness(cl: ClassLoader): Boolean {
+    if (orNullIfMissing { cl.loadClass(COMPOSER) } == null) {
+        Logger.info(
+            "install skipped tweak=$TWEAK member=Composer build=${Build.ID} reason=no-compose",
+        )
+        return false
+    }
     val bindings =
         resolving { SliderBindings.resolve(cl) }.getOrElse {
             Logger.error(
