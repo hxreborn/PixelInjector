@@ -31,10 +31,20 @@ internal class RecomposeTrigger private constructor(
         fun resolve(cl: ClassLoader): RecomposeTrigger {
             val newState =
                 cl.loadClass(SNAPSHOT_STATE).requiredMethods("mutableStateOf\$default").single()
+            val args =
+                when (newState.parameterCount) {
+                    1 -> arrayOf<Any?>(0)
+
+                    4 -> arrayOf(0, null, DEFAULT_POLICY_ARG_MASK, null)
+
+                    else -> throw NoSuchMethodException(
+                        "SnapshotStateKt.mutableStateOf\$default(Object)",
+                    )
+                }
             return RecomposeTrigger(
                 getValue = cl.loadClass(STATE).getMethod("getValue"),
                 setValue = cl.loadClass(MUTABLE_STATE).getMethod("setValue", Any::class.java),
-                state = checkNotNull(newState.invoke(null, 0, null, DEFAULT_POLICY_ARG_MASK, null)),
+                state = checkNotNull(newState.invoke(null, *args)),
             )
         }
     }
