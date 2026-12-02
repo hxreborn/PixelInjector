@@ -1,3 +1,12 @@
+## [2.0.1](https://github.com/hxreborn/PixelInjector/compare/v2.0.0...v2.0.1) (2026-12-02)
+
+### Bug Fixes
+
+* **hook:** build RecomposeTrigger state on a one-argument mutableStateOf ([7189464](https://github.com/hxreborn/PixelInjector/commit/7189464cf2b36afea60a1a80ec49c0d0ea4243ba))
+* **tweak:** resolve the AutoBrightness slider and host by shape ([b85c355](https://github.com/hxreborn/PixelInjector/commit/b85c3558baa04b23097ac56a84cb92f5f2c28f1a))
+* **tweak:** skip AutoBrightness on a SystemUI without Compose ([79c7d43](https://github.com/hxreborn/PixelInjector/commit/79c7d43d3ed2e2eea7849e1928ee4e2683f8fd16)), closes [#114](https://github.com/hxreborn/PixelInjector/issues/114)
+* **tweak:** skip AutoBrightness where SystemUI draws its own button ([9322ae8](https://github.com/hxreborn/PixelInjector/commit/9322ae89932abddcb1d9b49211a12dfbda7bc09c)), closes [#113](https://github.com/hxreborn/PixelInjector/issues/113)
+
 ## [2.0.0](https://github.com/hxreborn/PixelInjector/compare/v1.34.0...v2.0.0) (2026-12-01)
 
 ### ⚠ BREAKING CHANGES
