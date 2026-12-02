@@ -26,6 +26,7 @@ import androidx.core.graphics.PathParser
 import eu.hxreborn.pixelinjector.Target
 import eu.hxreborn.pixelinjector.prefs.Prefs
 import eu.hxreborn.pixelinjector.util.member
+import eu.hxreborn.pixelinjector.util.optionalMethod
 import eu.hxreborn.pixelinjector.util.orNullIfMissing
 import eu.hxreborn.pixelinjector.util.reason
 import eu.hxreborn.pixelinjector.util.requiredField
@@ -81,6 +82,7 @@ private const val IMAGE_BITMAP = "androidx.compose.ui.graphics.AndroidImageBitma
 private const val FUNCTION0 = "kotlin.jvm.functions.Function0"
 private const val FUNCTION2 = "kotlin.jvm.functions.Function2"
 private const val INT_RANGE = "kotlin.ranges.IntRange"
+private const val NATIVE_BUTTON = "drawAutoBrightnessButton"
 private const val SETTINGS_PACKAGE = "com.android.settings"
 private const val SETTINGS_LABEL = "auto_brightness_title"
 private const val AUTO_BRIGHTNESS_CONFIG = "config_automatic_brightness_available"
@@ -584,6 +586,12 @@ private fun XposedModule.installAutoBrightness(cl: ClassLoader): Boolean {
     if (orNullIfMissing { cl.loadClass(COMPOSER) } == null) {
         Logger.info(
             "install skipped tweak=$TWEAK member=Composer build=${Build.ID} reason=no-compose",
+        )
+        return false
+    }
+    if (orNullIfMissing { cl.loadClass(SLIDER_KT).optionalMethod(NATIVE_BUTTON) } != null) {
+        Logger.info(
+            "install skipped tweak=$TWEAK member=$NATIVE_BUTTON build=${Build.ID} reason=native-button",
         )
         return false
     }
