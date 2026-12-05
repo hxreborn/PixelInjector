@@ -167,6 +167,12 @@ private fun restoreTunerIcons(saved: Any?) {
 }
 
 private fun XposedModule.installTunerIcons(cl: ClassLoader): Boolean {
+    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.CINNAMON_BUN) {
+        Logger.info(
+            "install skipped tweak=$TWEAK build=${Build.ID} reason=sdk sdk=${Build.VERSION.SDK_INT}",
+        )
+        return false
+    }
     // SystemUIGoogle CP4A.261105.040.A1
     val bound =
         resolving { TunerIconBindings.resolve(cl) }.getOrElse {
