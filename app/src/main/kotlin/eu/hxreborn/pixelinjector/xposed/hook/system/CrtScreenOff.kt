@@ -348,7 +348,6 @@ private class SurfaceBindings(
     val setColorLayer: Method,
     val setColor: Method,
     val setLayerStack: Method,
-    val setWindowCrop: Method,
 )
 
 private class OffAnimatorBindings(
@@ -690,7 +689,6 @@ private fun XposedModule.installCrtScreenOff(cl: ClassLoader): Boolean {
                 setColorLayer = builder.requiredMethod("setColorLayer"),
                 setColor = transaction.requiredMethod("setColor", surface, FloatArray::class.java),
                 setLayerStack = transaction.requiredMethod("setLayerStack", surface, int),
-                setWindowCrop = transaction.requiredMethod("setWindowCrop", surface, int, int),
             )
         }.getOrElse { return missing("SurfaceControl colour layer members", it) }
     val animatorBindings =
@@ -1126,7 +1124,7 @@ private class CrtColorFade(
                         .setVisibility(surface, true)
                 }
                 surfaces.setLayerStack.invoke(transaction, container, layerStack)
-                surfaces.setWindowCrop.invoke(transaction, container, width, height)
+                transaction.setCrop(container, Rect(0, 0, width, height))
                 val layout =
                     fade.newSurfaceLayout(
                         colorFade,
