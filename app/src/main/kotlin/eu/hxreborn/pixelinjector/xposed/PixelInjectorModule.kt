@@ -15,7 +15,6 @@ import eu.hxreborn.pixelinjector.prefs.Prefs
 import eu.hxreborn.pixelinjector.util.detail
 import eu.hxreborn.pixelinjector.util.resolving
 import eu.hxreborn.pixelinjector.xposed.hook.DexKit
-import io.github.libxposed.api.XposedInterface.HookHandle
 import io.github.libxposed.api.XposedModule
 import io.github.libxposed.api.XposedModuleInterface.HotReloadedParam
 import io.github.libxposed.api.XposedModuleInterface.HotReloadingParam
@@ -157,17 +156,11 @@ class PixelInjectorModule : XposedModule() {
 
     override fun onHotReloaded(param: HotReloadedParam) {
         module = this
-        val hooksLeft = param.oldHookHandles.count { !unhookIsolated(it) }
-        if (hooksLeft > 0) {
-            Logger.error("hot reload aborted reason=old-hooks-left count=$hooksLeft")
-            return
-        }
+        super.onHotReloaded(param)
         val saved = param.savedInstanceState as? Map<*, *>
-        val cl = saved?.get(SAVED_CLASSLOADER) as? ClassLoader
-        if (cl == null) {
-            Logger.error("hot reload aborted reason=no-classloader")
-            return
-        }
+        val cl =
+            saved?.get(SAVED_CLASSLOADER) as? ClassLoader
+                ?: error("hot reload aborted reason=no-classloader")
         DexKit.restore(saved[SAVED_DEXKIT])
         installTweaks(
             param.processName,
@@ -207,27 +200,6 @@ class PixelInjectorModule : XposedModule() {
         tweak: Tweak,
         cause: Throwable,
     ) = Logger.error("resume failed tweak=${tweak.key} reason=${cause.detail()}", cause)
-
-    private fun unhookIsolated(handle: HookHandle): Boolean =
-        try {
-            handle.unhook()
-            true
-        } catch (e: Exception) {
-            oldHookRemovalFailed(handle, e)
-        } catch (e: LinkageError) {
-            oldHookRemovalFailed(handle, e)
-        }
-
-    private fun oldHookRemovalFailed(
-        handle: HookHandle,
-        cause: Throwable,
-    ): Boolean {
-        Logger.error(
-            "hot reload old hook removal failed member=${handle.executable} reason=${cause.detail()}",
-            cause,
-        )
-        return false
-    }
 
     private fun restoreFailed(
         tweak: Tweak,
