@@ -1,3 +1,18 @@
+## [2.0.2](https://github.com/hxreborn/PixelInjector/compare/v2.0.1...v2.0.2) (2026-12-06)
+
+### Bug Fixes
+
+* **tweak:** crop the CrtScreenOff container with public setCrop ([54d2ca9](https://github.com/hxreborn/PixelInjector/commit/54d2ca9ad318e674aee1fcdc3768d6bc00863a9e)), closes [#116](https://github.com/hxreborn/PixelInjector/issues/116) [#117](https://github.com/hxreborn/PixelInjector/issues/117)
+* **tweak:** skip AutoBrightness on a View brightness slider ([ffe5209](https://github.com/hxreborn/PixelInjector/commit/ffe5209e7dbb3f6edd307b299ae8439bc15370f0)), closes [#112](https://github.com/hxreborn/PixelInjector/issues/112)
+* **tweak:** skip HideDndIcon below Android 17 ([07397df](https://github.com/hxreborn/PixelInjector/commit/07397dfb1ac6cdd4c8a5c23978b96afaf3643d61)), closes [#114](https://github.com/hxreborn/PixelInjector/issues/114) [#115](https://github.com/hxreborn/PixelInjector/issues/115)
+* **tweak:** skip HideDndIcon on a zen view model without an icon ([569db7b](https://github.com/hxreborn/PixelInjector/commit/569db7b86e04b4ecd23a32b586999d98f0edb231)), closes [#110](https://github.com/hxreborn/PixelInjector/issues/110)
+* **tweak:** skip TunerIcons below Android 17 ([c045cbf](https://github.com/hxreborn/PixelInjector/commit/c045cbfa6ef22da2d8f315cd97ac4f66b90dc315)), closes [#114](https://github.com/hxreborn/PixelInjector/issues/114) [#115](https://github.com/hxreborn/PixelInjector/issues/115)
+* **tweak:** skip TunerIcons on the flow-based status icon list ([34dfb06](https://github.com/hxreborn/PixelInjector/commit/34dfb0659bfe63385e0cb28871e04b93275e69f5)), closes [#110](https://github.com/hxreborn/PixelInjector/issues/110)
+
+### Dependencies
+
+* **deps:** bump Kotlin to 2.5.0, Compose BOM and navigation3 ([c26fc56](https://github.com/hxreborn/PixelInjector/commit/c26fc56fea9d1c9712ddfa880ec4a57616c12e63))
+
 ## [2.0.1](https://github.com/hxreborn/PixelInjector/compare/v2.0.0...v2.0.1) (2026-12-02)
 
 ### Bug Fixes
