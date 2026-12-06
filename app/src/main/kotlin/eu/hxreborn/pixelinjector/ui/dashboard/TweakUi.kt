@@ -186,7 +186,6 @@ val tweakUis: List<TweakUi> =
             R.string.tweak_hide_dnd_icon,
             R.string.tweak_hide_dnd_icon_desc,
             TweakGroup.SYSTEM_UI,
-            minSdk = Build.VERSION_CODES.CINNAMON_BUN,
         ),
         TweakUi(
             "TunerIcons",

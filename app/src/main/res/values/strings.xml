@@ -36,7 +36,7 @@
     <string name="tweak_ongoing_no_dismiss">Pin ongoing notifications</string>
     <string name="tweak_ongoing_no_dismiss_desc">Stops swiping away ongoing notifications like media and VPN</string>
     <string name="tweak_hide_dnd_icon">Hide Do Not Disturb icon</string>
-    <string name="tweak_hide_dnd_icon_desc">Removes the Modes icon from the status bar on Android 17 while Do Not Disturb is on</string>
+    <string name="tweak_hide_dnd_icon_desc">Removes the Modes icon from the status bar while Do Not Disturb is on</string>
     <string name="tweak_tuner_icons">System UI Tuner icons</string>
     <string name="tweak_tuner_icons_desc">Makes the System UI Tuner status bar switches hide their icons again on Android 17</string>
     <string name="tweak_charging_details">Charging details</string>
