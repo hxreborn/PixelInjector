@@ -6,6 +6,8 @@ import android.os.Looper
 import eu.hxreborn.pixelinjector.Target
 import eu.hxreborn.pixelinjector.prefs.Prefs
 import eu.hxreborn.pixelinjector.util.member
+import eu.hxreborn.pixelinjector.util.optionalMethod
+import eu.hxreborn.pixelinjector.util.orNullIfMissing
 import eu.hxreborn.pixelinjector.util.reason
 import eu.hxreborn.pixelinjector.util.requiredField
 import eu.hxreborn.pixelinjector.util.requiredMethod
@@ -107,6 +109,13 @@ private fun XposedModule.installHideDndIcon(cl: ClassLoader): Boolean {
     if (Build.VERSION.SDK_INT < Build.VERSION_CODES.CINNAMON_BUN) {
         Logger.info(
             "install skipped tweak=$TWEAK build=${Build.ID} reason=sdk sdk=${Build.VERSION.SDK_INT}",
+        )
+        return false
+    }
+    val zenIcon = orNullIfMissing { cl.loadClass(ZEN_ICON_VIEW_MODEL) }
+    if (zenIcon != null && zenIcon.optionalMethod("getIcon") == null) {
+        Logger.info(
+            "install skipped tweak=$TWEAK member=ZenModeIconViewModel.getIcon() build=${Build.ID} reason=no-zen-icon",
         )
         return false
     }
