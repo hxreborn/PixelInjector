@@ -9,6 +9,7 @@ import android.provider.Settings
 import eu.hxreborn.pixelinjector.Target
 import eu.hxreborn.pixelinjector.prefs.Prefs
 import eu.hxreborn.pixelinjector.util.member
+import eu.hxreborn.pixelinjector.util.orNullIfMissing
 import eu.hxreborn.pixelinjector.util.reason
 import eu.hxreborn.pixelinjector.util.requiredField
 import eu.hxreborn.pixelinjector.util.requiredMethod
@@ -29,6 +30,7 @@ private const val ICON_BLACKLIST = "icon_blacklist"
 private const val VIEW_MODEL =
     "com.android.systemui.statusbar.systemstatusicons.ui.viewmodel.SystemStatusIconsViewModelImpl"
 private const val VISIBLE_ICONS_LAMBDA = "$VIEW_MODEL\$\$ExternalSyntheticLambda0"
+private const val FLOW_ICON_LIST = "$VIEW_MODEL\$iconViewModels\$2"
 private const val ICON_VIEW_MODEL =
     "com.android.systemui.statusbar.systemstatusicons.ui.viewmodel.SystemStatusIconViewModel"
 private const val STATE_DELEGATE =
@@ -170,6 +172,12 @@ private fun XposedModule.installTunerIcons(cl: ClassLoader): Boolean {
     if (Build.VERSION.SDK_INT < Build.VERSION_CODES.CINNAMON_BUN) {
         Logger.info(
             "install skipped tweak=$TWEAK build=${Build.ID} reason=sdk sdk=${Build.VERSION.SDK_INT}",
+        )
+        return false
+    }
+    if (orNullIfMissing { cl.loadClass(FLOW_ICON_LIST) } != null) {
+        Logger.info(
+            "install skipped tweak=$TWEAK member=SystemStatusIconsViewModelImpl\$iconViewModels\$2 build=${Build.ID} reason=flow-icon-list",
         )
         return false
     }
