@@ -589,6 +589,12 @@ private fun XposedModule.installAutoBrightness(cl: ClassLoader): Boolean {
         )
         return false
     }
+    if (orNullIfMissing { cl.loadClass(SLIDER_KT) } == null) {
+        Logger.info(
+            "install skipped tweak=$TWEAK member=BrightnessSliderKt build=${Build.ID} reason=view-slider",
+        )
+        return false
+    }
     if (orNullIfMissing { cl.loadClass(SLIDER_KT).optionalMethod(NATIVE_BUTTON) } != null) {
         Logger.info(
             "install skipped tweak=$TWEAK member=$NATIVE_BUTTON build=${Build.ID} reason=native-button",
