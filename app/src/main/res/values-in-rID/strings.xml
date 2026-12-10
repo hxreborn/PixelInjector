@@ -90,6 +90,8 @@
     <string name="tweak_hide_pill_desc">Membuat handle navigasi menjadi transparan</string>
     <string name="tweak_nav_space">Ruang bilah navigasi</string>
     <string name="tweak_nav_space_desc">Mempertahankan persentase ruang bawaan ini di bawah aplikasi</string>
+    <string name="tweak_tint_pill">Warnai pil gestur</string>
+    <string name="tweak_tint_pill_desc">Mewarnai handle navigasi dengan warna aksen wallpaper</string>
     <string name="tweak_hide_search_bar">Sembunyikan bilah pencarian</string>
     <string name="tweak_hide_search_bar_desc">Menyembunyikan bilah pencarian di atas hotseat dan membebaskan baris yang dicadangkannya</string>
     <string name="tweak_hide_app_shortcuts">Sembunyikan pintasan aplikasi</string>

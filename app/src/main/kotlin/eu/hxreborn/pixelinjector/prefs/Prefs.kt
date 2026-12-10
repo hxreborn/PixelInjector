@@ -132,6 +132,7 @@ object Prefs {
     val BIOMETRIC_SOUND = StringPref("systemui.biometricBypass.sound", "").register()
     val HIDE_PILL = BoolPref("launcher.hidePill", false).register()
     val NAV_SPACE = IntPref("launcher.navSpace", NAV_SPACE_FULL).register()
+    val TINT_PILL = BoolPref("launcher.tintPill", false).register()
     val HIDE_SEARCH_BAR = BoolPref("launcher.hideSearchBar", false).register()
     val HIDE_APP_SHORTCUTS = BoolPref("launcher.hideAppShortcuts", false).register()
     val HOME_MENU_ENTRY = BoolPref("launcher.homeMenuEntry", false).register()

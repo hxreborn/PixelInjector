@@ -16,6 +16,7 @@ import eu.hxreborn.pixelinjector.xposed.hook.launcher.doubleTapToSleep
 import eu.hxreborn.pixelinjector.xposed.hook.launcher.hideAppShortcuts
 import eu.hxreborn.pixelinjector.xposed.hook.launcher.hideSearchBar
 import eu.hxreborn.pixelinjector.xposed.hook.launcher.homeMenuEntry
+import eu.hxreborn.pixelinjector.xposed.hook.launcher.pillTint
 import eu.hxreborn.pixelinjector.xposed.hook.launcher.taskbarHandle
 import eu.hxreborn.pixelinjector.xposed.hook.system.clipboardAllowlist
 import eu.hxreborn.pixelinjector.xposed.hook.system.crtScreenOff
@@ -62,6 +63,7 @@ internal val tweaks: List<Tweak> =
         doubleTapToSleep,
         biometricBypass,
         taskbarHandle,
+        pillTint,
         hideSearchBar,
         hideAppShortcuts,
         homeMenuEntry,

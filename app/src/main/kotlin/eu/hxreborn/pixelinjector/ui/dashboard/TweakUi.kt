@@ -10,6 +10,7 @@ import androidx.compose.material.icons.outlined.Bedtime
 import androidx.compose.material.icons.outlined.BrightnessAuto
 import androidx.compose.material.icons.outlined.Call
 import androidx.compose.material.icons.outlined.Code
+import androidx.compose.material.icons.outlined.ColorLens
 import androidx.compose.material.icons.outlined.ContentPaste
 import androidx.compose.material.icons.outlined.DarkMode
 import androidx.compose.material.icons.outlined.Devices
@@ -322,6 +323,7 @@ val tweakUis: List<TweakUi> =
             TweakGroup.LAUNCHER,
             slider = TweakSlider(R.string.tweak_nav_space, R.string.tweak_nav_space_desc, Prefs.NAV_SPACE),
         ),
+        TweakUi("PillTint", Prefs.TINT_PILL, R.string.tweak_tint_pill, R.string.tweak_tint_pill_desc, TweakGroup.LAUNCHER),
         TweakUi(
             "HideSearchBar",
             Prefs.HIDE_SEARCH_BAR,
@@ -460,6 +462,7 @@ private val tweakSymbols: Map<String, ImageVector> =
         "DoubleTapToSleep" to Icons.Outlined.Bedtime,
         "AutoBrightness" to Icons.Outlined.BrightnessAuto,
         "TaskbarHandle" to Icons.Outlined.HorizontalRule,
+        "PillTint" to Icons.Outlined.ColorLens,
         "HideSearchBar" to Icons.Outlined.SearchOff,
         "HideAppShortcuts" to Icons.Outlined.AppShortcut,
         "HomeMenuEntry" to Icons.Outlined.AddToHomeScreen,
