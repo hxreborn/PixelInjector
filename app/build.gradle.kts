@@ -146,7 +146,7 @@ val ktlintCli: Configuration = configurations.create("ktlintCli")
 
 dependencies {
     constraints {
-        implementation("androidx.compose.foundation:foundation:1.14.0-alpha01")
+        implementation("androidx.compose.foundation:foundation:1.14.0-alpha02")
         implementation("androidx.compose.foundation:foundation-layout:1.14.0-alpha02")
     }
     ktlintCli(libs.ktlint.cli)
