@@ -1,3 +1,22 @@
+## [2.1.0](https://github.com/hxreborn/PixelInjector/compare/v2.0.2...v2.1.0) (2026-12-10)
+
+### Features
+
+* **tweak:** add a legacy status bar path to HideDndIcon ([5036b8d](https://github.com/hxreborn/PixelInjector/commit/5036b8d405dc68b7b09fa05df5d450c051da9dbf)), closes [#110](https://github.com/hxreborn/PixelInjector/issues/110)
+* **tweak:** add PillTint for a Material You gesture pill ([89005d6](https://github.com/hxreborn/PixelInjector/commit/89005d66804eb28943989028ac64aeb0c5ad002d))
+
+### Bug Fixes
+
+* **hook:** fail hot reload when the saved class loader is missing ([0942125](https://github.com/hxreborn/PixelInjector/commit/09421250617de624f1044a17676562e4fd399533))
+
+### Dependencies
+
+* **deps:** bump androidx.compose:compose-bom ([#120](https://github.com/hxreborn/PixelInjector/issues/120)) ([d7f16a5](https://github.com/hxreborn/PixelInjector/commit/d7f16a5c59e39a0724a68f19f483bb1e47bd73e5))
+* **deps:** bump androidx.compose.foundation:foundation ([#122](https://github.com/hxreborn/PixelInjector/issues/122)) ([8f03df8](https://github.com/hxreborn/PixelInjector/commit/8f03df846b27e3eda8b111b93141d126ee5d4055))
+* **deps:** bump androidx.compose.foundation:foundation-layout ([#121](https://github.com/hxreborn/PixelInjector/issues/121)) ([e46ba71](https://github.com/hxreborn/PixelInjector/commit/e46ba71150e251b8559cfc0b14532783e7618363))
+* **deps:** bump kotlin from 2.4.21 to 2.5.0 ([#118](https://github.com/hxreborn/PixelInjector/issues/118)) ([565e819](https://github.com/hxreborn/PixelInjector/commit/565e819abb99ddd856cd6d70ff1ab75bce8a63fd))
+* **deps:** bump navigation3 from 1.3.0-alpha05 to 1.3.0-alpha06 ([#119](https://github.com/hxreborn/PixelInjector/issues/119)) ([8ca0ae7](https://github.com/hxreborn/PixelInjector/commit/8ca0ae7904bdd4c9ae2b3081fb895cd267b42aa1))
+
 ## [2.0.2](https://github.com/hxreborn/PixelInjector/compare/v2.0.1...v2.0.2) (2026-12-06)
 
 ### Bug Fixes
