@@ -39,7 +39,6 @@ private const val TWEAK = "PillShot"
 private const val CONTROLLER = "com.android.systemui.screenshot.ScreenshotController"
 private const val DATA = "com.android.systemui.screenshot.ScreenshotData"
 private const val CAPTURE = "com.android.systemui.screenshot.ImageCaptureImpl"
-private const val TRANSSION_VIEW = "com.android.systemui.screenshot.TrScreenshotView"
 private const val NULL_BITMAP_MESSAGE = "handleScreenshot: Screenshot bitmap was null"
 private const val CAPTURE_BUFFER = "android.window.ScreenCapture\$ScreenshotHardwareBuffer"
 private const val SAMSUNG_RESULT = "com.android.systemui.screenshot.sep.SemScreenshotResult"
@@ -89,6 +88,16 @@ private class ScreenshotBindings(
     val serviceController: Field?,
 ) {
     companion object {
+        private fun callsCaptureDisplay(
+            cl: ClassLoader,
+            entry: Method,
+        ): Boolean =
+            DexKit.query(cl) { bridge ->
+                bridge.getMethodData(entry)?.invokes.orEmpty().any {
+                    it.className == CAPTURE && it.name == "captureDisplay"
+                }
+            }
+
         fun resolve(cl: ClassLoader): ScreenshotBindings {
             val controller = cl.loadClass(CONTROLLER)
             val data = cl.loadClass(DATA)
@@ -101,21 +110,23 @@ private class ScreenshotBindings(
                             )
                         return@getOrElse listOf(entry.requiredMethod("accept", Any::class.java))
                     }
-                    if (orNullIfMissing { cl.loadClass(TRANSSION_VIEW) } == null) throw failure
+                    // Pixel 4a (5G) UP1A.231105.001.B2
                     listOf(
-                        DexKit.method(
-                            "$TWEAK.transsion",
-                            cl,
-                            "accept usingStrings($NULL_BITMAP_MESSAGE)",
-                        ) { bridge ->
-                            bridge.findMethod {
-                                matcher {
-                                    name("accept")
-                                        .paramTypes("java.lang.Object")
-                                        .usingStrings(NULL_BITMAP_MESSAGE)
+                        orNullIfMissing {
+                            DexKit.method(
+                                "$TWEAK.entry",
+                                cl,
+                                "accept usingStrings($NULL_BITMAP_MESSAGE)",
+                            ) { bridge ->
+                                bridge.findMethod {
+                                    matcher {
+                                        name("accept")
+                                            .paramTypes("java.lang.Object")
+                                            .usingStrings(NULL_BITMAP_MESSAGE)
+                                    }
                                 }
                             }
-                        },
+                        } ?: throw failure,
                     )
                 }
             val entryService =
@@ -139,16 +150,22 @@ private class ScreenshotBindings(
                     null
                 }
             val captureBitmap =
-                if (entryService != null && Build.FINGERPRINT == HMD_CREST_MAX_FINGERPRINT) {
-                    cl.loadClass(CAPTURE).requiredMethod("captureDisplay", Rect::class.java)
-                } else if (entryService != null) {
-                    Bitmap::class.java.requiredMethod(
-                        "wrapHardwareBuffer",
-                        HardwareBuffer::class.java,
-                        ColorSpace::class.java,
-                    )
-                } else {
-                    capture?.optionalMethod("captureDisplay")
+                when {
+                    entryService == null -> {
+                        capture?.optionalMethod("captureDisplay")
+                    }
+
+                    callsCaptureDisplay(cl, handleScreenshot.first()) -> {
+                        cl.loadClass(CAPTURE).requiredMethod("captureDisplay", Rect::class.java)
+                    }
+
+                    else -> {
+                        Bitmap::class.java.requiredMethod(
+                            "wrapHardwareBuffer",
+                            HardwareBuffer::class.java,
+                            ColorSpace::class.java,
+                        )
+                    }
                 }
             if (captureResultConstructor == null && captureBitmap == null &&
                 Build.VERSION.SDK_INT <= LAST_INLINE_CAPTURE_SDK
