@@ -133,7 +133,6 @@ private fun AppNavigation(
     val dashboard by viewModel.dashboard.collectAsStateWithLifecycle()
     val hideUnavailable by viewModel.hideUnavailable.collectAsStateWithLifecycle()
     val showPackages by viewModel.showPackages.collectAsStateWithLifecycle()
-    val dashboardModel = dashboardModel(dashboard, hideUnavailable, showPackages)
     val useSystemFont by viewModel.useSystemFont.collectAsStateWithLifecycle()
     val dateStyle by viewModel.dateStyle.collectAsStateWithLifecycle()
     val prefs by viewModel.prefs.collectAsStateWithLifecycle()
@@ -267,6 +266,7 @@ private fun AppNavigation(
         entryProvider =
             entryProvider<NavKey> {
                 entry<Destination.Dashboard> {
+                    val dashboardModel = dashboardModel(dashboard, hideUnavailable, showPackages)
                     DashboardEntry {
                         DashboardScreen(
                             state = dashboard,
@@ -281,6 +281,7 @@ private fun AppNavigation(
                     }
                 }
                 entry<Destination.TweakApp> { destination ->
+                    val dashboardModel = dashboardModel(dashboard, hideUnavailable, showPackages)
                     val section = dashboardModel.sections.firstOrNull { it.key == destination.key }
                     val onBack = { if (backStack.lastOrNull() == destination) backStack.removeLastOrNull() }
                     if (section != null) {
