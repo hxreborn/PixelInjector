@@ -43,7 +43,7 @@ fun SoundSheet(
     val context = LocalContext.current
     val haptic = LocalHapticFeedback.current
     val none = stringResource(R.string.sound_none)
-    val sounds = remember { listOf("") + SystemSounds.list() }
+    val sounds = remember(none) { (listOf("") + SystemSounds.list()).map { it to if (it.isEmpty()) none else SystemSounds.label(it) } }
     val listState = rememberLazyListState()
     var ringtone by remember { mutableStateOf<Ringtone?>(null) }
     DisposableEffect(Unit) { onDispose { ringtone?.stop() } }
@@ -55,7 +55,7 @@ fun SoundSheet(
             modifier = Modifier.weight(1f).verticalScrollbar(listState),
             contentPadding = PaddingValues(bottom = 8.dp),
         ) {
-            tileGroup(sounds, key = { it }) { path, shape ->
+            tileGroup(sounds, key = { it.first }) { (path, label), shape ->
                 val checked = path == selected
                 Tile(
                     shape = shape,
@@ -69,7 +69,7 @@ fun SoundSheet(
                     },
                     modifier = radioRole,
                 ) {
-                    TileText(if (path.isEmpty()) none else SystemSounds.label(path), singleLine = true)
+                    TileText(label, singleLine = true)
                     RadioButton(selected = checked, onClick = null)
                 }
             }
