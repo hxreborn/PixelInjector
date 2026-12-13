@@ -45,6 +45,7 @@ import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.repeatOnLifecycle
+import androidx.navigation3.runtime.NavBackStack
 import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberNavBackStack
@@ -707,6 +708,15 @@ private fun AppNavigation(
                 }
             },
     )
+    HotReloadSheet(viewModel, backStack)
+}
+
+@Composable
+private fun HotReloadSheet(
+    viewModel: MainViewModel,
+    backStack: NavBackStack<NavKey>,
+) {
+    val run by viewModel.reload.collectAsStateWithLifecycle()
     run?.let { current ->
         val top = backStack.lastOrNull()
         val host = top is Destination.Dashboard || top is Destination.TweakApp || top is Destination.Targets
