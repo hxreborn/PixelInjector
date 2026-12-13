@@ -2,6 +2,8 @@ package eu.hxreborn.pixelinjector.xposed.hook
 
 import android.os.SystemClock
 import eu.hxreborn.pixelinjector.util.detail
+import eu.hxreborn.pixelinjector.util.orNullIfMissing
+import eu.hxreborn.pixelinjector.util.requiredMethod
 import eu.hxreborn.pixelinjector.util.resolving
 import eu.hxreborn.pixelinjector.xposed.Logger
 import org.luckypray.dexkit.DexKitBridge
@@ -9,16 +11,49 @@ import org.luckypray.dexkit.result.MethodData
 import org.luckypray.dexkit.result.MethodDataList
 import java.lang.reflect.Method
 
+private const val LIBRARY = "dexkit"
+private const val ALREADY_OPENED = "already opened by ClassLoader"
+private const val MAX_ALIASES = 32
+
+private val UnsatisfiedLinkError.alreadyOpened: Boolean
+    get() = message?.contains(ALREADY_OPENED) == true
+
 internal object DexKit {
     private val nativeLib: Result<Unit> by lazy {
         try {
-            System.loadLibrary("dexkit")
+            System.loadLibrary(LIBRARY)
             Result.success(Unit)
+        } catch (e: UnsatisfiedLinkError) {
+            loadUnderAlias(e)
         } catch (e: Exception) {
             Result.failure(e)
         } catch (e: LinkageError) {
             Result.failure(e)
         }
+    }
+
+    private fun loadUnderAlias(first: UnsatisfiedLinkError): Result<Unit> {
+        if (!first.alreadyOpened) return Result.failure(first)
+        val path =
+            orNullIfMissing {
+                ClassLoader::class.java
+                    .requiredMethod("findLibrary", String::class.java)
+                    .invoke(DexKit::class.java.classLoader, LIBRARY) as? String
+            } ?: return Result.failure(first)
+        val root = path.indexOf('/', 1).takeIf { it > 0 } ?: return Result.failure(first)
+        val head = path.substring(0, root)
+        val tail = path.substring(root)
+        for (depth in 1..MAX_ALIASES) {
+            val alias = head + "/.".repeat(depth) + tail
+            try {
+                System.load(alias)
+                Logger.info("dexkit library alias=$alias")
+                return Result.success(Unit)
+            } catch (e: UnsatisfiedLinkError) {
+                if (!e.alreadyOpened) return Result.failure(e)
+            }
+        }
+        return Result.failure(first)
     }
 
     @Volatile private var bridge: DexKitBridge? = null
