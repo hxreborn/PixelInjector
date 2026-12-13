@@ -10,6 +10,7 @@ import android.provider.Settings
 import androidx.activity.compose.LocalActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.animation.ContentTransform
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.fadeIn
@@ -115,6 +116,12 @@ fun AppNavHost(
 ) {
     DashboardMotion { AppNavigation(viewModel, modifier) }
 }
+
+private class ScreenTransitions(
+    val forward: ContentTransform,
+    val back: ContentTransform,
+    val predictiveBack: ContentTransform,
+)
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -244,26 +251,30 @@ private fun AppNavigation(
     val scaleSpec = MaterialTheme.motionScheme.fastSpatialSpec<Float>()
     val effectsSpec = MaterialTheme.motionScheme.fastEffectsSpec<Float>()
 
-    val enterFromEnd = slideInHorizontally(spatialSpec) { slideDistance } + fadeIn(effectsSpec)
-    val exitToStart = slideOutHorizontally(spatialSpec) { -slideDistance } + fadeOut(effectsSpec)
-    val enterFromStart = slideInHorizontally(spatialSpec) { -slideDistance }
-    val exitToEnd = slideOutHorizontally(spatialSpec) { slideDistance } + fadeOut(effectsSpec)
-    val forward = (enterFromEnd togetherWith exitToStart).apply { targetContentZIndex = ENTERING_SCREEN_ABOVE }
-    val back = (enterFromStart togetherWith exitToEnd).apply { targetContentZIndex = LEAVING_SCREEN_BELOW }
-    val predictiveBack =
-        (
-            (enterFromStart + scaleIn(scaleSpec, PREDICTIVE_INITIAL_SCALE)) togetherWith
-                (exitToEnd + scaleOut(scaleSpec, PREDICTIVE_EXIT_SCALE))
-        ).apply { targetContentZIndex = LEAVING_SCREEN_BELOW }
+    val transitions =
+        remember(spatialSpec, scaleSpec, effectsSpec, slideDistance) {
+            val enterFromEnd = slideInHorizontally(spatialSpec) { slideDistance } + fadeIn(effectsSpec)
+            val exitToStart = slideOutHorizontally(spatialSpec) { -slideDistance } + fadeOut(effectsSpec)
+            val enterFromStart = slideInHorizontally(spatialSpec) { -slideDistance }
+            val exitToEnd = slideOutHorizontally(spatialSpec) { slideDistance } + fadeOut(effectsSpec)
+            val forward = (enterFromEnd togetherWith exitToStart).apply { targetContentZIndex = ENTERING_SCREEN_ABOVE }
+            val back = (enterFromStart togetherWith exitToEnd).apply { targetContentZIndex = LEAVING_SCREEN_BELOW }
+            val predictiveBack =
+                (
+                    (enterFromStart + scaleIn(scaleSpec, PREDICTIVE_INITIAL_SCALE)) togetherWith
+                        (exitToEnd + scaleOut(scaleSpec, PREDICTIVE_EXIT_SCALE))
+                ).apply { targetContentZIndex = LEAVING_SCREEN_BELOW }
+            ScreenTransitions(forward, back, predictiveBack)
+        }
 
     NavDisplay(
         modifier = modifier,
         backStack = backStack,
         onBack = { if (backStack.size > 1) backStack.removeLastOrNull() },
         sceneStrategies = listOf(sheetStrategy),
-        transitionSpec = { if (reducedMotion) StaticTransition else forward },
-        popTransitionSpec = { if (reducedMotion) StaticTransition else back },
-        predictivePopTransitionSpec = { if (reducedMotion) StaticTransition else predictiveBack },
+        transitionSpec = { if (reducedMotion) StaticTransition else transitions.forward },
+        popTransitionSpec = { if (reducedMotion) StaticTransition else transitions.back },
+        predictivePopTransitionSpec = { if (reducedMotion) StaticTransition else transitions.predictiveBack },
         entryProvider =
             entryProvider<NavKey> {
                 entry<Destination.Dashboard> {
