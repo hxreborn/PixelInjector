@@ -590,7 +590,8 @@ private fun ExactText(preview: ReportPreview) {
                 .horizontalScroll(rememberScrollState())
                 .padding(10.dp),
         ) {
-            SelectionContainer { Text(preview.log.takeLast(EXACT_TAIL), style = AppText.console) }
+            val tail = remember(preview.log) { preview.log.takeLast(EXACT_TAIL) }
+            SelectionContainer { Text(tail, style = AppText.console) }
         }
     }
 }
