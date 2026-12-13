@@ -3,7 +3,6 @@ package eu.hxreborn.pixelinjector.ui.util
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithCache
-import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Brush
@@ -17,12 +16,19 @@ private val EdgeFadeHeight = 24.dp
 private val edgeFadeColors = listOf(Color.Transparent, Color.Black)
 
 fun Modifier.topEdgeFade(listState: LazyListState): Modifier =
-    graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }.drawWithContent {
-        drawContent()
+    graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }.drawWithCache {
         val height = EdgeFadeHeight.toPx()
-        val scrolled = listState.firstVisibleItemScrollOffset.toFloat()
-        val reach = if (listState.firstVisibleItemIndex > 0) height else scrolled.coerceAtMost(height)
-        if (reach > 0f) drawRect(Brush.verticalGradient(edgeFadeColors, endY = reach), blendMode = BlendMode.DstIn)
+        val fullBrush = Brush.verticalGradient(edgeFadeColors, endY = height)
+        onDrawWithContent {
+            drawContent()
+            val scrolled = listState.firstVisibleItemScrollOffset.toFloat()
+            val reach = if (listState.firstVisibleItemIndex > 0) height else scrolled.coerceAtMost(height)
+            if (reach == height) {
+                drawRect(fullBrush, blendMode = BlendMode.DstIn)
+            } else if (reach > 0f) {
+                drawRect(Brush.verticalGradient(edgeFadeColors, endY = reach), blendMode = BlendMode.DstIn)
+            }
+        }
     }
 
 fun Modifier.pinnedHeaderFade(
