@@ -99,37 +99,7 @@ private class SoundBindings(
                 }
             }
             if (orNullIfMissing { cl.loadClass(TRANSSION_VIEW) } != null) {
-                val callback =
-                    try {
-                        DexKit.method(
-                            "$TWEAK.transsion",
-                            cl,
-                            "run invoking MediaPlayer.start using $CONTROLLER",
-                        ) { bridge ->
-                            bridge.findMethod {
-                                matcher {
-                                    name("run").paramCount(0)
-                                    addUsingField { type(CONTROLLER) }
-                                    addInvoke {
-                                        declaredClass(
-                                            MediaPlayer::class.java,
-                                        ).name("start").paramCount(0)
-                                    }
-                                }
-                            }
-                        }
-                    } catch (_: NoSuchMethodException) {
-                        null
-                    }
-                callback?.let {
-                    return listOf(
-                        SoundBindings(
-                            play = MediaPlayer::class.java.requiredMethod("start"),
-                            skipped = null,
-                            playbackCallback = it,
-                        ),
-                    )
-                }
+                mediaPlayerCallback(cl)?.let { return listOf(it) }
             }
             val samsung =
                 orNullIfMissing { cl.loadClass(SAMSUNG_SOUND) }
@@ -137,9 +107,35 @@ private class SoundBindings(
                     ?.let { SoundBindings(play = it, skipped = null) }
             val standard = resolving { resolveStandard(cl) }
             return listOfNotNull(samsung, standard.getOrNull()).ifEmpty {
-                throw checkNotNull(standard.exceptionOrNull())
+                // Pixel 4a (5G) UP1A.231105.001.B2
+                listOf(mediaPlayerCallback(cl) ?: standard.getOrThrow())
             }
         }
+
+        private fun mediaPlayerCallback(cl: ClassLoader): SoundBindings? =
+            orNullIfMissing {
+                DexKit.method(
+                    "$TWEAK.mediaPlayer",
+                    cl,
+                    "run invoking MediaPlayer.start using $CONTROLLER",
+                ) { bridge ->
+                    bridge.findMethod {
+                        matcher {
+                            name("run").paramCount(0)
+                            addUsingField { type(CONTROLLER) }
+                            addInvoke {
+                                declaredClass(MediaPlayer::class.java).name("start").paramCount(0)
+                            }
+                        }
+                    }
+                }
+            }?.let {
+                SoundBindings(
+                    play = MediaPlayer::class.java.requiredMethod("start"),
+                    skipped = null,
+                    playbackCallback = it,
+                )
+            }
 
         private fun resolveStandard(cl: ClassLoader): SoundBindings {
             val unit = { cl.loadClass(UNIT).getField("INSTANCE").get(null) }
