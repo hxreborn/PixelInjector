@@ -41,15 +41,17 @@ fun rememberSheenLayer(): GraphicsLayerScope.() -> Unit {
         played = true
     }
     val shader = remember { RuntimeShader(SHEEN_AGSL) }
-    return {
-        val swept = progress.value
-        renderEffect =
-            if (swept < 1f) {
-                shader.setFloatUniform("size", size.width, size.height)
-                shader.setFloatUniform("progress", swept)
-                RenderEffect.createRuntimeShaderEffect(shader, "content").asComposeRenderEffect()
-            } else {
-                null
-            }
+    return remember(shader, progress) {
+        {
+            val swept = progress.value
+            renderEffect =
+                if (swept < 1f) {
+                    shader.setFloatUniform("size", size.width, size.height)
+                    shader.setFloatUniform("progress", swept)
+                    RenderEffect.createRuntimeShaderEffect(shader, "content").asComposeRenderEffect()
+                } else {
+                    null
+                }
+        }
     }
 }
