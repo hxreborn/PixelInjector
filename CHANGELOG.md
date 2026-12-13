@@ -1,3 +1,11 @@
+## [2.1.1](https://github.com/hxreborn/PixelInjector/compare/v2.1.0...v2.1.1) (2026-12-13)
+
+### Bug Fixes
+
+* **hook:** load libdexkit under an alias path after a hot reload ([caec4a9](https://github.com/hxreborn/PixelInjector/commit/caec4a9f99f2d67f48607c21bbb610a1c4c17da7)), closes [#128](https://github.com/hxreborn/PixelInjector/issues/128) [#129](https://github.com/hxreborn/PixelInjector/issues/129)
+* **tweak:** find the inlined PillShot entry on any SystemUI ([79cb814](https://github.com/hxreborn/PixelInjector/commit/79cb8141361b626ea5eb4e931590174be4c5d47e))
+* **tweak:** find the ScreenshotSound player callback on any SystemUI ([c73bf82](https://github.com/hxreborn/PixelInjector/commit/c73bf8206118dbdf70468ddb2afe03162f1c712b)), closes [#130](https://github.com/hxreborn/PixelInjector/issues/130)
+
 ## [2.1.0](https://github.com/hxreborn/PixelInjector/compare/v2.0.2...v2.1.0) (2026-12-10)
 
 ### Features
