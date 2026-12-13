@@ -51,6 +51,8 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -98,8 +100,13 @@ class BetterfoxController(
     val messages: SharedFlow<BetterfoxMessage> = _messages.asSharedFlow()
 
     val list: StateFlow<BetterfoxList?> =
-        combine(bundled, app.prefs.state) { bundled, prefs ->
-            bundled?.let { chooseList(it, BetterfoxList.parseOrNull(prefs[Prefs.FIREFOX_BETTERFOX_LIST])) }
+        combine(
+            bundled,
+            app.prefs.state
+                .map { it[Prefs.FIREFOX_BETTERFOX_LIST] }
+                .distinctUntilChanged(),
+        ) { bundled, stored ->
+            bundled?.let { chooseList(it, BetterfoxList.parseOrNull(stored)) }
         }.stateIn(scope, SharingStarted.Eagerly, null)
 
     val screen: StateFlow<BetterfoxState> =
