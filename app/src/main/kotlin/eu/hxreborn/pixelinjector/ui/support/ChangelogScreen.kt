@@ -149,11 +149,12 @@ fun rememberChangelog(): List<Release>? {
 @Composable
 fun ChangelogScreen(onBack: () -> Unit) {
     val loaded = rememberChangelog()
-    val releases = loaded.orEmpty().distinctBy { it.versionName }
+    val releases = remember(loaded) { loaded.orEmpty().distinctBy { it.versionName } }
     val listState = rememberLazyListState()
     val scope = rememberCoroutineScope()
     val atEnd by remember { derivedStateOf { !listState.canScrollForward } }
     val navBottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
+    val gutter = readableGutter()
     DetailScaffold(
         title = stringResource(R.string.changelog),
         subtitle = loaded?.let { { pluralStringResource(R.plurals.changelog_count, releases.size, releases.size) } },
@@ -166,8 +167,8 @@ fun ChangelogScreen(onBack: () -> Unit) {
                 modifier = Modifier.fillMaxSize().verticalScrollbar(listState).topEdgeFade(listState),
                 contentPadding =
                     PaddingValues(
-                        start = readableGutter(),
-                        end = readableGutter() + ScrollbarGutter,
+                        start = gutter,
+                        end = gutter + ScrollbarGutter,
                         top = 8.dp,
                         bottom = navBottom + 88.dp,
                     ),
@@ -279,12 +280,15 @@ internal fun ReleaseNotes(
     release: Release,
     fixes: Map<String, List<SentReport>> = emptyMap(),
 ) {
-    val bySection = release.notes.groupBy(NoteSection::of)
+    val bySection =
+        remember(release) {
+            release.notes.groupBy(NoteSection::of).mapValues { (_, notes) -> notes.sortedBy { NoteArea.of(it.scope).ordinal } }
+        }
     Column {
         NoteSection.entries.forEach { section ->
             val notes = bySection[section] ?: return@forEach
             ReleaseNoteHeading(section)
-            notes.sortedBy { NoteArea.of(it.scope).ordinal }.forEach { note ->
+            notes.forEach { note ->
                 NoteRow(note)
                 fixes[note.text]?.let { reports ->
                     CompositionLocalProvider(LocalContentColor provides MaterialTheme.colorScheme.primary) {
