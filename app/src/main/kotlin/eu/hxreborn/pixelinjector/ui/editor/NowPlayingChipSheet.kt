@@ -109,6 +109,7 @@ private val followsStatusBarFill =
     )
 private val hueColors = (0..HUE_MAX_DEGREES.toInt() step HUE_STOP_SPACING_DEGREES).map { Color.hsv(it.toFloat(), 1f, 1f) }
 private val customColorFill = Brush.sweepGradient(hueColors)
+private val hueFill = Brush.horizontalGradient(hueColors)
 
 @Composable
 fun NowPlayingChipSheet(
@@ -431,7 +432,7 @@ private fun CustomColorEditor(
             label = stringResource(R.string.now_playing_chip_color_hue),
             value = hsv.hue,
             range = 0f..HUE_MAX_DEGREES,
-            fill = Brush.horizontalGradient(hueColors),
+            fill = hueFill,
             onValueChange = { updateDraft(hsv.copy(hue = it)) },
             onValueChangeFinished = commitDraft,
         )
