@@ -16,16 +16,18 @@ import kotlin.math.max
 internal const val COOKIE_SPIN_MS = 8_000
 internal const val FULL_TURN = 360f
 
-class PolygonRing(
-    polygons: List<RoundedPolygon>,
+class PolygonRing private constructor(
+    private val morphs: List<Morph>,
+    private val scaleFactor: Float,
 ) {
-    private val morphs =
-        polygons.indices.map { Morph(polygons[it].normalized(), polygons[(it + 1) % polygons.size].normalized()) }
-    private val scaleFactor = rotationSafeScale(polygons)
+    constructor(polygons: List<RoundedPolygon>) : this(buildMorphs(polygons), rotationSafeScale(polygons))
+
     private val path = Path()
     private val scaleMatrix = Matrix()
 
     val size: Int get() = morphs.size
+
+    fun shareMorphs() = PolygonRing(morphs, scaleFactor)
 
     @OptIn(ExperimentalMaterial3ExpressiveApi::class)
     fun draw(
@@ -44,6 +46,9 @@ class PolygonRing(
         rotate(progress * turnDegreesPerStep) { drawPath(path, color) }
     }
 }
+
+private fun buildMorphs(polygons: List<RoundedPolygon>): List<Morph> =
+    polygons.indices.map { Morph(polygons[it].normalized(), polygons[(it + 1) % polygons.size].normalized()) }
 
 private fun rotationSafeScale(polygons: List<RoundedPolygon>): Float {
     val bounds = FloatArray(4)

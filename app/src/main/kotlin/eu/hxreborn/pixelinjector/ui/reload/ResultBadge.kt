@@ -51,6 +51,8 @@ private val BadgePolygons =
         MaterialShapes.SoftBurst,
     )
 
+private val BadgeRing by lazy { PolygonRing(BadgePolygons) }
+
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 private val ReloadStatus?.restIndex: Int
     get() = if (this == ReloadStatus.SUCCEEDED) BadgePolygons.indexOf(MaterialShapes.Sunny) else 0
@@ -103,7 +105,7 @@ fun ResultBadge(
     val accent by transition.animateColor(transitionSpec = { colorSpec }, label = "accent") { scheme.badgeAccent(it) }
     val onAccent by transition.animateColor(transitionSpec = { colorSpec }, label = "onAccent") { scheme.badgeOnAccent(it) }
 
-    val ring = remember { PolygonRing(BadgePolygons) }
+    val ring = remember { BadgeRing.shareMorphs() }
     val reloading = status == ReloadStatus.RELOADING
     val reducedMotion = LocalReducedMotion.current
     var step by remember { mutableIntStateOf(status.restIndex) }
