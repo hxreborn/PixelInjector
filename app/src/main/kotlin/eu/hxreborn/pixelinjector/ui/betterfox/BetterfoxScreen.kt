@@ -454,11 +454,11 @@ private fun LazyListScope.groupSection(
     val prefs = list.prefs.filter { it.group == group }
     val count = prefs.size
     sectionHeader(group)
-    itemsIndexed(prefs, key = { _, entry -> entry.pref }) { index, entry ->
+    itemsIndexed(prefs, key = { _, entry -> entry.pref }, contentType = { _, _ -> "pref" }) { index, entry ->
         PrefRow(
             entry = entry,
             override = state.overrides[entry.pref],
-            state = state,
+            active = state.isActive(entry),
             flashDelay = state.flash.prefs.indexOf(entry.pref),
             flashToken = state.flash.token,
             shape = tileShape(count, index),
@@ -466,7 +466,7 @@ private fun LazyListScope.groupSection(
         )
         if (index < prefs.lastIndex) Spacer(Modifier.height(TileGap))
     }
-    item(key = "gap:$group") { Spacer(Modifier.height(SectionGap)) }
+    item(key = "gap:$group", contentType = "gap") { Spacer(Modifier.height(SectionGap)) }
 }
 
 private fun LazyListScope.overridesSection(
@@ -523,7 +523,7 @@ private fun MasterSwitch(
 private fun PrefRow(
     entry: BetterfoxPref,
     override: BetterfoxOverride?,
-    state: BetterfoxState,
+    active: Boolean,
     flashDelay: Int,
     flashToken: Long,
     shape: RoundedCornerShape,
@@ -555,7 +555,7 @@ private fun PrefRow(
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text(entry.pref, style = AppText.meta, color = MaterialTheme.colorScheme.onSurface)
             Text(entry.note, style = AppText.tileSupporting, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            ValueLine(entry, override, state)
+            ValueLine(entry, override, active)
         }
         IconButton(onClick = onClick, shapes = IconButtonDefaults.shapes()) {
             Icon(
@@ -580,7 +580,7 @@ private fun OverrideRow(
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text(pref, style = AppText.meta, color = MaterialTheme.colorScheme.onSurface)
             if (entry != null && isUsable(entry, override)) {
-                ValueLine(entry, override, state)
+                ValueLine(entry, override, state.isActive(entry))
             } else {
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(ValueGap), itemVerticalAlignment = Alignment.CenterVertically) {
                     if (override is BetterfoxOverride.Custom) {
@@ -608,14 +608,16 @@ private fun OverrideRow(
 
 enum class Source { DEFAULT, CUSTOM, UNUSED, BETTERFOX }
 
+fun BetterfoxState.isActive(entry: BetterfoxPref): Boolean = enabled && entry.group !in offGroups
+
 fun configuredValue(
     entry: BetterfoxPref,
     override: BetterfoxOverride?,
-    state: BetterfoxState,
+    active: Boolean,
 ): Pair<Source, Any?> {
     val custom = (override as? BetterfoxOverride.Custom)?.value
     return when {
-        !state.enabled || entry.group in state.offGroups || override == BetterfoxOverride.Stock -> Source.DEFAULT to entry.stock
+        !active || override == BetterfoxOverride.Stock -> Source.DEFAULT to entry.stock
         override != null && !isUsable(entry, override) -> Source.UNUSED to entry.value
         custom != null -> Source.CUSTOM to custom
         else -> Source.BETTERFOX to entry.value
@@ -626,10 +628,12 @@ fun configuredValue(
 private fun ValueLine(
     entry: BetterfoxPref,
     override: BetterfoxOverride?,
-    state: BetterfoxState,
+    active: Boolean,
 ) {
     val scheme = MaterialTheme.colorScheme
-    val (source, shown) = configuredValue(entry, override, state)
+    val meta = AppText.meta
+    val boldMeta = remember(meta) { meta.copy(fontWeight = FontWeight.Bold) }
+    val (source, shown) = configuredValue(entry, override, active)
     Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
         FlowRow(horizontalArrangement = Arrangement.spacedBy(ValueGap), itemVerticalAlignment = Alignment.CenterVertically) {
             Text(
@@ -639,7 +643,7 @@ private fun ValueLine(
                 modifier = Modifier.widthIn(min = LineLabelMinWidth),
                 maxLines = 1,
             )
-            Text(formatPrefValue(shown), style = AppText.meta.copy(fontWeight = FontWeight.Bold), color = scheme.onSurface)
+            Text(formatPrefValue(shown), style = boldMeta, color = scheme.onSurface)
             SourceChip(source)
         }
         if (source != Source.BETTERFOX && entry.value != shown) {

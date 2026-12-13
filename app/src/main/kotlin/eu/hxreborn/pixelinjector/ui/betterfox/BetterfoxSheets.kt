@@ -185,7 +185,7 @@ fun BetterfoxPrefSheet(
         if (pick == ValueSource.CUSTOM && custom != null) {
             CustomValue(entry, custom) { onOverrideChange(BetterfoxOverride.Custom(it)) }
         }
-        val (source, current) = configuredValue(entry, override, state)
+        val (source, current) = configuredValue(entry, override, state.isActive(entry))
         Tile(shape = LinkShape) {
             TileText(stringResource(R.string.betterfox_current_value), formatPrefValue(current), supportingStyle = AppText.meta)
             SourceChip(source)
