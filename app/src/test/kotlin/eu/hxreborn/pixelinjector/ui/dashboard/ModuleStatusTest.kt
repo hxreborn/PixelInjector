@@ -2,6 +2,7 @@ package eu.hxreborn.pixelinjector.ui.dashboard
 
 import eu.hxreborn.pixelinjector.prefs.AppPrefs
 import eu.hxreborn.pixelinjector.ui.log.InstallError
+import eu.hxreborn.pixelinjector.ui.log.InstallErrorKind
 import eu.hxreborn.pixelinjector.ui.log.processKey
 import org.junit.Assert.assertEquals
 import org.junit.Test
@@ -33,7 +34,7 @@ class ModuleStatusTest {
     fun countsInstallAndRuntimeFailuresOncePerTweak() {
         val failing =
             state(
-                errors = mapOf("WarmTiles" to InstallError("CP41", externalFingerprintIcon = false)),
+                errors = mapOf("WarmTiles" to InstallError("CP41", InstallErrorKind.TARGET_NOT_FOUND)),
                 errorLines = mapOf("WarmTiles" to "line", "DoubleTapSleep" to "line"),
             )
         assertEquals(2, failing.failedTweaks)

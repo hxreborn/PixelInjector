@@ -10,6 +10,7 @@ import eu.hxreborn.pixelinjector.R
 import eu.hxreborn.pixelinjector.prefs.AppPrefs
 import eu.hxreborn.pixelinjector.prefs.BoolPref
 import eu.hxreborn.pixelinjector.prefs.Prefs
+import eu.hxreborn.pixelinjector.ui.log.InstallErrorKind
 import eu.hxreborn.pixelinjector.ui.log.isRootSleepFailure
 import eu.hxreborn.pixelinjector.ui.log.processKey
 import eu.hxreborn.pixelinjector.ui.navigation.Destination
@@ -91,6 +92,7 @@ internal fun rows(
 internal data class TileError(
     val text: String,
     val reportable: Boolean,
+    val unavailable: Boolean = true,
 )
 
 internal data class DashboardModel(
@@ -153,7 +155,7 @@ internal fun dashboardModel(
     val errors = dashboardErrors(state, launcherTitle, launcherError)
     val configuration = LocalConfiguration.current
     return remember(state.prefs, sections, errors, hideUnavailable, showPackages, resources, configuration) {
-        val hidden = if (hideUnavailable) errors.keys else emptySet()
+        val hidden = if (hideUnavailable) errors.filterValues { it.unavailable }.keys else emptySet()
         DashboardModel(
             sections.map { section ->
                 section.copy(
@@ -194,14 +196,26 @@ private fun dashboardErrors(
                 put(tweak, error)
             }
             state.errors.forEach { (tweak, error) ->
-                if (error.externalFingerprintIcon && tweak in state.errorLines) return@forEach
+                if (error.kind.isSkip && tweak in state.errorLines) return@forEach
                 val message =
-                    if (error.externalFingerprintIcon) {
-                        resources.getString(R.string.fingerprint_icon_outside_systemui)
-                    } else {
-                        resources.getString(R.string.tweak_error_target_not_found, error.build)
+                    when (error.kind) {
+                        InstallErrorKind.TARGET_NOT_FOUND -> {
+                            resources.getString(R.string.tweak_error_target_not_found, error.build)
+                        }
+
+                        InstallErrorKind.INSTALL_FAILED -> {
+                            resources.getString(R.string.tweak_error_install_failed, error.build)
+                        }
+
+                        InstallErrorKind.SAFE_MODE -> {
+                            resources.getString(R.string.tweak_error_safe_mode)
+                        }
+
+                        InstallErrorKind.EXTERNAL_FINGERPRINT_ICON -> {
+                            resources.getString(R.string.fingerprint_icon_outside_systemui)
+                        }
                     }
-                put(tweak, TileError(message, reportable = true))
+                put(tweak, TileError(message, reportable = true, unavailable = error.kind.isUnavailable))
             }
             launcherError?.let { error ->
                 tweakUis.filter { it.group == TweakGroup.LAUNCHER }.forEach { put(it.key, TileError(error, reportable = false)) }

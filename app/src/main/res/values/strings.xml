@@ -549,6 +549,8 @@
     <string name="report_confirm_public_group">Readable by the report site</string>
     <string name="report_confirm_send">Send</string>
     <string name="tweak_error_target_not_found">Target not found on %1$s</string>
+    <string name="tweak_error_install_failed">Install failed on %1$s</string>
+    <string name="tweak_error_safe_mode">Off until the next reboot after repeated crashes</string>
     <string name="tweak_error_failed">Failed when last used</string>
     <string name="tweak_value_all_apps">All apps</string>
     <plurals name="tweak_value_skips_apps">

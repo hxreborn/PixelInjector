@@ -549,6 +549,8 @@
     <string name="report_confirm_public_group">Dapat dibaca situs laporan</string>
     <string name="report_confirm_send">Kirim</string>
     <string name="tweak_error_target_not_found">Target tidak ditemukan di %1$s</string>
+    <string name="tweak_error_install_failed">Gagal dipasang di %1$s</string>
+    <string name="tweak_error_safe_mode">Nonaktif hingga boot ulang berikutnya setelah crash berulang</string>
     <string name="tweak_error_failed">Gagal saat terakhir dipakai</string>
     <string name="tweak_value_all_apps">Semua aplikasi</string>
     <plurals name="tweak_value_skips_apps">

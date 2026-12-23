@@ -40,6 +40,25 @@ class SafeModeSkipsTest {
     }
 
     @Test
+    fun installErrorKeepsTheReasonTheTweakIsOff() {
+        val quarantined = SAFE_MODE_SKIP.replace("safe-mode", "quarantined")
+
+        assertEquals(InstallErrorKind.SAFE_MODE, kindOf("WarmTiles", SAFE_MODE_SKIP))
+        assertEquals(InstallErrorKind.INSTALL_FAILED, kindOf("WarmTiles", quarantined))
+        assertEquals(InstallErrorKind.TARGET_NOT_FOUND, kindOf("FingerprintIcon", NOT_FOUND))
+    }
+
+    @Test
+    fun missOutranksASafeModeSkipInEitherOrder() {
+        val skip = SYSTEMUI to mapOf("FingerprintIcon" to SAFE_MODE_SKIP)
+        val miss = SYSTEM to mapOf("FingerprintIcon" to NOT_FOUND)
+
+        for (failures in listOf(mapOf(skip, miss), mapOf(miss, skip))) {
+            assertEquals(InstallErrorKind.TARGET_NOT_FOUND, deriveErrors(failures).getValue("FingerprintIcon").kind)
+        }
+    }
+
+    @Test
     fun targetNotFoundIsNotASkip() {
         val failures = mapOf(SYSTEMUI to mapOf("FingerprintIcon" to NOT_FOUND))
 
@@ -64,13 +83,13 @@ class SafeModeSkipsTest {
             val failures = mapOf(SYSTEMUI to mapOf("FingerprintIcon" to external))
 
             assertFalse(isReportableMissingTarget(external))
-            assertTrue(deriveErrors(failures).getValue("FingerprintIcon").externalFingerprintIcon)
+            assertEquals(InstallErrorKind.EXTERNAL_FINGERPRINT_ICON, deriveErrors(failures).getValue("FingerprintIcon").kind)
             assertEquals(setOf("FingerprintIcon"), skippedInstalls(failures))
             assertTrue(isReportableMissingTarget(external.replace("FingerprintIcon ", "WarmTiles ")))
             val unknown = mapOf(SYSTEM to mapOf("FingerprintIcon" to NOT_FOUND))
             for (mixed in listOf(failures + unknown, unknown + failures)) {
                 assertEquals(emptySet<String>(), skippedInstalls(mixed))
-                assertFalse(deriveErrors(mixed).getValue("FingerprintIcon").externalFingerprintIcon)
+                assertEquals(InstallErrorKind.TARGET_NOT_FOUND, deriveErrors(mixed).getValue("FingerprintIcon").kind)
             }
         }
         assertTrue(isReportableMissingTarget(NOT_FOUND))
@@ -86,6 +105,11 @@ class SafeModeSkipsTest {
         val entries = parseModuleLog(listOf(install, log(101, 'E', runtimeError), external))
         assertEquals(runtimeError, deriveErrorLines(entries, setOf(101))["FingerprintIcon"])
     }
+
+    private fun kindOf(
+        tweak: String,
+        body: String,
+    ): InstallErrorKind = deriveErrors(mapOf(SYSTEMUI to mapOf(tweak to body))).getValue(tweak).kind
 
     private fun log(
         pid: Int,

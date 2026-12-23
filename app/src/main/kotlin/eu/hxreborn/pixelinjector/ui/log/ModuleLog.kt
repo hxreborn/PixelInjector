@@ -116,9 +116,19 @@ internal fun installFailureBodies(
     return failures
 }
 
+enum class InstallErrorKind(
+    val isSkip: Boolean,
+    val isUnavailable: Boolean,
+) {
+    TARGET_NOT_FOUND(isSkip = false, isUnavailable = true),
+    INSTALL_FAILED(isSkip = false, isUnavailable = true),
+    SAFE_MODE(isSkip = true, isUnavailable = false),
+    EXTERNAL_FINGERPRINT_ICON(isSkip = true, isUnavailable = true),
+}
+
 data class InstallError(
     val build: String,
-    val externalFingerprintIcon: Boolean,
+    val kind: InstallErrorKind,
 )
 
 private fun isExternalFingerprintIcon(body: String): Boolean =
@@ -128,15 +138,14 @@ private fun isExternalFingerprintIcon(body: String): Boolean =
 private val externalFingerprintReasons =
     setOf(ModuleConstants.SAMSUNG_FINGERPRINT_REASON, ModuleConstants.TRANSSION_FINGERPRINT_REASON)
 
-internal fun isReportableMissingTarget(body: String): Boolean =
-    body.startsWith("target not found tweak=") && !isExternalFingerprintIcon(body)
+internal fun isReportableMissingTarget(body: String): Boolean = installErrorKind(body) == InstallErrorKind.TARGET_NOT_FOUND
 
 internal fun deriveErrors(failures: Map<String, Map<String, String>>): Map<String, InstallError> =
     buildMap {
         failures.forEach { (proc, failuresByTweak) ->
             failuresByTweak.forEach { (tweak, body) ->
-                val error = InstallError(field(body, "build") ?: "?", isExternalFingerprintIcon(body))
-                if (!error.externalFingerprintIcon || tweak !in this) put(tweak, error)
+                val error = InstallError(field(body, "build") ?: "?", installErrorKind(body))
+                if (!error.kind.isSkip || tweak !in this) put(tweak, error)
                 put(processKey(tweak, proc), error)
             }
         }
@@ -145,7 +154,15 @@ internal fun deriveErrors(failures: Map<String, Map<String, String>>): Map<Strin
 private fun isSafeModeSkip(body: String): Boolean =
     body.startsWith("install failed tweak=") && field(body, "reason") == ModuleConstants.SAFE_MODE_REASON
 
-private fun isSkippedInstall(body: String): Boolean = isSafeModeSkip(body) || isExternalFingerprintIcon(body)
+private fun installErrorKind(body: String): InstallErrorKind =
+    when {
+        isExternalFingerprintIcon(body) -> InstallErrorKind.EXTERNAL_FINGERPRINT_ICON
+        isSafeModeSkip(body) -> InstallErrorKind.SAFE_MODE
+        body.startsWith("target not found tweak=") -> InstallErrorKind.TARGET_NOT_FOUND
+        else -> InstallErrorKind.INSTALL_FAILED
+    }
+
+private fun isSkippedInstall(body: String): Boolean = installErrorKind(body).isSkip
 
 internal fun skippedInstalls(failures: Map<String, Map<String, String>>): Set<String> =
     failures.values
