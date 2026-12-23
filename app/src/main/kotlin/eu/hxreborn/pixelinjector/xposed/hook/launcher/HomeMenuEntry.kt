@@ -44,13 +44,14 @@ private const val STRING_CONTAINER = "com.android.launcher3.popup.ui.StringConta
 private const val RESOURCE_STRING = "$STRING_CONTAINER\$ResourceString"
 private const val LAUNCHER_EVENT = "com.android.launcher3.logging.StatsLogManager\$LauncherEvent"
 private const val SETTINGS_LABEL = "settings_button_text"
-private const val ENTRY_ID = 0x7e504901
 private const val ENTRY_LABEL = "PixelInjector"
-private const val ICON_ID = 0x7e504902
-private const val LABEL_ID = 0x7e504903
 private const val ICON_DP = 24
 private const val GLYPH_SCALE = 0.5336f
 private const val GLYPH_FILL = 0.92f
+
+private val entryId = View.generateViewId()
+private val iconId = View.generateViewId()
+private val labelId = View.generateViewId()
 
 private val switch = Switch(Prefs.HOME_MENU_ENTRY)
 
@@ -108,15 +109,19 @@ private class ComposeMenu(
     val args: Array<Any?>,
     val categoryIndex: Int,
     val category: Field,
-    val iconResId: Field,
+    val icon: Field,
+    val wrappedIconId: Field?,
 ) : MenuBindings {
+    private fun iconIdOf(option: Any): Int =
+        wrappedIconId?.getInt(icon.get(option)) ?: icon.getInt(option)
+
     override fun withEntry(
         context: Context,
         options: List<*>,
     ): List<*> {
         if (!EntryIcon.servedAsResource(context)) return options
         val settingsIcon = settingsIds(context).icon
-        val settings = options.indexOfFirst { it != null && iconResId.getInt(it) == settingsIcon }
+        val settings = options.indexOfFirst { it != null && iconIdOf(it) == settingsIcon }
         val anchor = options.getOrNull(settings) ?: options.lastOrNull() ?: return options
         val entryArgs = args.copyOf().also { it[categoryIndex] = category.get(anchor) }
         val entry = popupData.newInstance(*entryArgs)
@@ -141,6 +146,9 @@ private class ComposeMenu(
             val eventType = popupDataClass.requiredField("eventId").type
             val actionType = popupDataClass.requiredField("popupAction").type
             val int = Int::class.javaPrimitiveType
+            val icon = popupDataClass.requiredField("iconResId", "icon")
+            // Pixel Launcher DP21.261204.009
+            val iconContainer = icon.type.takeUnless { it == int }
             val constructor =
                 popupDataClass.declaredConstructors
                     .filter {
@@ -150,8 +158,8 @@ private class ComposeMenu(
                     ?: throw NoSuchMethodException("PopupData.<init>(...,${actionType.name})")
             val types = constructor.parameterTypes
             val stringContainer = types.firstOrNull { it.name == STRING_CONTAINER }
-            val ids = ArrayDeque(listOf(ICON_ID, LABEL_ID))
-            if (stringContainer != null) ids.addFirst(ENTRY_ID)
+            val ids = ArrayDeque(listOf(iconId, labelId))
+            if (stringContainer != null) ids.addFirst(entryId)
             val args =
                 types
                     .map { type ->
@@ -160,8 +168,12 @@ private class ComposeMenu(
                                 ids.removeFirst()
                             }
 
+                            iconContainer -> {
+                                type.getDeclaredConstructor(int).newInstance(iconId)
+                            }
+
                             stringContainer -> {
-                                resourceString(cl, LABEL_ID)
+                                resourceString(cl, labelId)
                             }
 
                             category.type -> {
@@ -211,7 +223,8 @@ private class ComposeMenu(
                             "PopupData.<init>(...,${category.type.name})",
                         ),
                 category = category,
-                iconResId = popupDataClass.requiredField("iconResId"),
+                icon = icon,
+                wrappedIconId = iconContainer?.requiredField("resId"),
             )
         }
 
@@ -368,11 +381,11 @@ private object EntryIcon {
         module
             .hook(getValue)
             .intercept { chain ->
-                if (chain.getArg(0) != ICON_ID) return@intercept chain.proceed()
+                if (chain.getArg(0) != iconId) return@intercept chain.proceed()
                 (chain.getArg(1) as TypedValue).apply {
                     type = TypedValue.TYPE_STRING
                     string = "res/drawable/pixelinjector.png"
-                    resourceId = ICON_ID
+                    resourceId = iconId
                 }
                 null
             }
@@ -380,13 +393,13 @@ private object EntryIcon {
             .hook(getDrawable)
             .intercept { chain ->
                 val icon = glyph
-                if (chain.getArg(0) != ICON_ID || icon == null) return@intercept chain.proceed()
+                if (chain.getArg(0) != iconId || icon == null) return@intercept chain.proceed()
                 BitmapDrawable(chain.thisObject as Resources, icon)
             }
         module
             .hook(getText)
             .intercept { chain ->
-                if (chain.getArg(0) != LABEL_ID) return@intercept chain.proceed()
+                if (chain.getArg(0) != labelId) return@intercept chain.proceed()
                 ENTRY_LABEL
             }
         Logger.info(
