@@ -1,3 +1,39 @@
+## [2.2.0](https://github.com/hxreborn/PixelInjector/compare/v2.1.1...v2.2.0) (2026-12-23)
+
+### Features
+
+* **tweak:** add a title scroll switch to NowPlayingChip ([ee9ca6a](https://github.com/hxreborn/PixelInjector/commit/ee9ca6a6db27c9033563a0b7165d32fa76ff4d4b)), closes [#140](https://github.com/hxreborn/PixelInjector/issues/140)
+
+### Bug Fixes
+
+* **tweak:** build the HomeMenuEntry icon for DP21 ([ed3356d](https://github.com/hxreborn/PixelInjector/commit/ed3356d32f83f07dcb18c0e5be850e4739a9d6f4)), closes [#139](https://github.com/hxreborn/PixelInjector/issues/139)
+* **tweak:** read renamed DP21 request fields in ForceNewTask ([6597d78](https://github.com/hxreborn/PixelInjector/commit/6597d7852a31613a87498f5acb8a1bf77b28ca16)), closes [#139](https://github.com/hxreborn/PixelInjector/issues/139)
+* **ui:** show safe mode on tweaks it turned off ([8e7372f](https://github.com/hxreborn/PixelInjector/commit/8e7372fb18b057e4ed652bffe3227ed0001e67e8)), closes [#126](https://github.com/hxreborn/PixelInjector/issues/126) [#127](https://github.com/hxreborn/PixelInjector/issues/127) [#139](https://github.com/hxreborn/PixelInjector/issues/139)
+
+### Performance Improvements
+
+* **ui:** build screen transitions once ([f0cec1e](https://github.com/hxreborn/PixelInjector/commit/f0cec1ed5ce6a234fc8711c47b310386c31bb3ed))
+* **ui:** label system sounds once when the sheet opens ([1d05736](https://github.com/hxreborn/PixelInjector/commit/1d0573634f9411158538422e5c13a31c866a3a2a))
+* **ui:** open the keyboard without recomposing the dashboard ([7bf21e0](https://github.com/hxreborn/PixelInjector/commit/7bf21e046221d368580326311967f99796024adc))
+* **ui:** read the Betterfox list only when it changes ([142432e](https://github.com/hxreborn/PixelInjector/commit/142432eb94cf1a2a5f1d20ae23fdb55101293c87))
+* **ui:** share the reload badge shapes across rows ([af9579e](https://github.com/hxreborn/PixelInjector/commit/af9579ec5a8b19fb824accbc3c2173badfdfe997))
+* **ui:** show hot reload progress without rebuilding every screen ([3f3adc2](https://github.com/hxreborn/PixelInjector/commit/3f3adc29d7c05d041cda14db0dd4a52f45725124))
+* **ui:** sort changelog notes once, not on every scroll ([1b15bd9](https://github.com/hxreborn/PixelInjector/commit/1b15bd9d038797bdf0dd1144b199fac7f9ad6cd7))
+* **ui:** stop rebuilding the hue slider gradient while dragging ([86c087f](https://github.com/hxreborn/PixelInjector/commit/86c087f48e8e0582f6fed9289114b6792055711c))
+* **ui:** stop rebuilding the top list fade while scrolling ([2e18f03](https://github.com/hxreborn/PixelInjector/commit/2e18f0348729f2d9de6a95beb33f4174296037a9))
+* **ui:** stop rebuilding the update card sheen on each update ([4cc68d4](https://github.com/hxreborn/PixelInjector/commit/4cc68d4f9286a2d6b1a4cbcf08afdbb3edd8997d))
+* **ui:** trim the report log once per preview ([f22fbc3](https://github.com/hxreborn/PixelInjector/commit/f22fbc3af768370668c889f7a5bf5cf0265c5a07))
+* **ui:** update only the Betterfox rows whose state changed ([cf0e537](https://github.com/hxreborn/PixelInjector/commit/cf0e5372fd2f6e9bedaf2d541a7702ad3b681823))
+* **ui:** update only the dashboard when its tweaks change ([5f0021f](https://github.com/hxreborn/PixelInjector/commit/5f0021f1be2d1bd63765c8b80aeb6c662effe5e6))
+
+### Dependencies
+
+* **deps:** bump androidx.compose.foundation:foundation ([#135](https://github.com/hxreborn/PixelInjector/issues/135)) [skip ci] ([ebbab33](https://github.com/hxreborn/PixelInjector/commit/ebbab33c6f557e4815ee9bcd74ac00629f096ac8))
+* **deps:** bump androidx.compose.foundation:foundation-layout ([#137](https://github.com/hxreborn/PixelInjector/issues/137)) [skip ci] ([bfaff8d](https://github.com/hxreborn/PixelInjector/commit/bfaff8dc64be972a7dbb98d7152e7e16e9530701))
+* **deps:** bump androidx.core:core-ktx from 1.19.1 to 1.20.0 ([#138](https://github.com/hxreborn/PixelInjector/issues/138)) [skip ci] ([33820b1](https://github.com/hxreborn/PixelInjector/commit/33820b18d1db3488a125e299377499a77a44a5b8))
+* **deps:** bump gradle-wrapper from 9.9.3 to 9.9.4 ([#136](https://github.com/hxreborn/PixelInjector/issues/136)) [skip ci] ([9f451f4](https://github.com/hxreborn/PixelInjector/commit/9f451f4edfc9946ebf1d526276ee9e23595c2458))
+* **deps:** bump navigation3 to 1.3.0-alpha07 ([#134](https://github.com/hxreborn/PixelInjector/issues/134)) [skip ci] ([2d05f01](https://github.com/hxreborn/PixelInjector/commit/2d05f017ca755d4cc72a0bad991903bc08e158d0))
+
 ## [2.1.1](https://github.com/hxreborn/PixelInjector/compare/v2.1.0...v2.1.1) (2026-12-13)
 
 ### Bug Fixes
