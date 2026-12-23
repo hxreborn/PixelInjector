@@ -76,6 +76,7 @@ private val titleWidth =
     Value(Prefs.NOW_PLAYING_CHIP_WIDTH, onLoad = {
         postUi(::place)
     }) { it.coerceIn(Prefs.NOW_PLAYING_WIDTH_MIN, Prefs.NOW_PLAYING_WIDTH_MAX) }
+private val titleScroll = Switch(Prefs.NOW_PLAYING_CHIP_SCROLL) { postUi(::place) }
 private val titleFont =
     Value(
         Prefs.NOW_PLAYING_CHIP_FONT,
@@ -100,6 +101,7 @@ internal val nowPlayingChip =
                 enabled,
                 rightSide,
                 titleWidth,
+                titleScroll,
                 titleFont,
                 textColor,
                 chipColor,
@@ -226,9 +228,10 @@ private fun place() {
     val statusBar = bar ?: return
     view.titleView.apply {
         maxWidth = context.dp(titleWidth.value)
-        ellipsize = TextUtils.TruncateAt.MARQUEE
+        ellipsize =
+            if (titleScroll.enabled) TextUtils.TruncateAt.MARQUEE else TextUtils.TruncateAt.END
         marqueeRepeatLimit = MARQUEE_FOREVER
-        isSelected = true
+        isSelected = titleScroll.enabled
     }
     placeStatusBarChip(statusBar, view, rightSide.value, ViewGroup.LayoutParams.WRAP_CONTENT, TWEAK)
 }

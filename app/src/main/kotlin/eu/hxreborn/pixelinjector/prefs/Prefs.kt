@@ -57,6 +57,7 @@ object Prefs {
             "systemui.nowPlayingChip.width",
             NOW_PLAYING_WIDTH_DEFAULT,
         ).register()
+    val NOW_PLAYING_CHIP_SCROLL = BoolPref("systemui.nowPlayingChip.scroll", true).register()
     val NOW_PLAYING_CHIP_FONT =
         StringPref(
             "systemui.nowPlayingChip.font",
@@ -81,6 +82,7 @@ object Prefs {
         listOf(
             NOW_PLAYING_CHIP_SIDE,
             NOW_PLAYING_CHIP_WIDTH,
+            NOW_PLAYING_CHIP_SCROLL,
             NOW_PLAYING_CHIP_FONT,
             NOW_PLAYING_CHIP_TEXT_COLOR,
             NOW_PLAYING_CHIP_COLOR,

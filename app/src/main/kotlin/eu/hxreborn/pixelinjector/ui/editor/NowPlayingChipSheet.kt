@@ -66,6 +66,7 @@ import androidx.compose.ui.unit.sp
 import eu.hxreborn.pixelinjector.R
 import eu.hxreborn.pixelinjector.prefs.NowPlayingChipFont
 import eu.hxreborn.pixelinjector.prefs.Prefs
+import eu.hxreborn.pixelinjector.ui.component.EditorSwitchTile
 import eu.hxreborn.pixelinjector.ui.component.ResetToDefaultButton
 import eu.hxreborn.pixelinjector.ui.component.SheetHeader
 import eu.hxreborn.pixelinjector.ui.component.Tile
@@ -115,12 +116,14 @@ private val hueFill = Brush.horizontalGradient(hueColors)
 fun NowPlayingChipSheet(
     side: String,
     width: Int,
+    scroll: Boolean,
     titleFont: NowPlayingChipFont,
     textColor: Int,
     chipColor: Int,
     opacity: Int,
     onSideChange: (String) -> Unit,
     onWidthChange: (Int) -> Unit,
+    onScrollChange: (Boolean) -> Unit,
     onTitleFontChange: (NowPlayingChipFont) -> Unit,
     onTextColorChange: (Int) -> Unit,
     onChipColorChange: (Int) -> Unit,
@@ -140,6 +143,7 @@ fun NowPlayingChipSheet(
         val isDefault =
             side == Prefs.NOW_PLAYING_CHIP_SIDE.default &&
                 width == Prefs.NOW_PLAYING_CHIP_WIDTH.default &&
+                scroll == Prefs.NOW_PLAYING_CHIP_SCROLL.default &&
                 titleFont.preferenceValue == Prefs.NOW_PLAYING_CHIP_FONT.default &&
                 textColor == Prefs.NOW_PLAYING_CHIP_TEXT_COLOR.default &&
                 chipColor == Prefs.NOW_PLAYING_CHIP_COLOR.default &&
@@ -181,6 +185,7 @@ fun NowPlayingChipSheet(
                     )
                 }
             }
+            EditorSwitchTile(stringResource(R.string.now_playing_chip_scroll), scroll, onScrollChange)
             ChipFontTile(titleFont, onTitleFontChange)
             ChipColorTile(
                 title = stringResource(R.string.now_playing_chip_text_color),
