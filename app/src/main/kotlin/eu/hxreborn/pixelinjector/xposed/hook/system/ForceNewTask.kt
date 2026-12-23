@@ -69,10 +69,11 @@ private class StarterBindings(
             return StarterBindings(
                 executeRequest = starter.requiredMethods("executeRequest"),
                 intent = request.requiredField("intent"),
-                callingPackage = request.requiredField("callingPackage"),
-                activityInfo = request.requiredField("activityInfo"),
-                requestCode = request.requiredField("requestCode"),
-                resultTo = request.requiredField("resultTo"),
+                // services.jar DP21.261204.009
+                callingPackage = request.requiredField("callingPackage", "mCallingPackage"),
+                activityInfo = request.requiredField("activityInfo", "mActivityInfo"),
+                requestCode = request.requiredField("requestCode", "mRequestCode"),
+                resultTo = request.requiredField("resultTo", "mResultTo"),
                 isInAnyTask = isInAnyTask,
                 recordInfo = recordInfo,
             )
