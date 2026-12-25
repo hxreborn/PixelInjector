@@ -145,10 +145,6 @@ private const val MIN_HEIGHT = 2
 private const val SURFACE_COLOR = 2
 private const val LIST_ITEM_DESCRIPTION = 5
 private const val LIST_ITEM_HEIGHT = 8
-private const val ICON_LIST_ITEM_MAX_LABEL_LINES = 4
-private const val TEXT_LIST_ITEM_MAX_LABEL_LINES = 2
-private const val TEXT_LIST_ITEM_DESCRIPTION = 3
-private const val TEXT_LIST_ITEM_HEIGHT = 6
 private const val LIST_ITEM_CONTENT_MAX_LINES = 5
 private val stockRowHeights = setOf(56f, 52f)
 
@@ -1063,7 +1059,7 @@ private fun XposedModule.installFirefoxClassicMenu(cl: ClassLoader): Boolean {
             val compose =
                 if (configurable) {
                     val menu = ConfigurableMenuBindings.resolve(cl)
-                    menu.iconListItem.name to { hookConfigurableMenu(menu) }
+                    menu.presentationMode.name to { hookConfigurableMenu(menu) }
                 } else {
                     val menu = ComposeBindings.resolve(cl)
                     val members = "${menu.iconListItem.name} rewind=${menu.rewind != null}"
@@ -1088,9 +1084,6 @@ private fun XposedModule.installFirefoxClassicMenu(cl: ClassLoader): Boolean {
 
 private class ConfigurableMenuBindings(
     val handle: Method,
-    val rows: List<Method>,
-    val iconListItem: Method,
-    val textListItem: Method,
     val sectionId: Method,
     val presentationMode: Method,
     val rowPresentation: Any,
@@ -1098,31 +1091,11 @@ private class ConfigurableMenuBindings(
     companion object {
         fun resolve(cl: ClassLoader): ConfigurableMenuBindings {
             val sheet = cl.loadClass("$MENU_COMPOSE.MenuDialogBottomSheetKt")
-            val item = cl.loadClass("$MENU_COMPOSE.MenuItemKt")
-            val list = cl.loadClass(LIST_ITEM_KT)
             val section = cl.loadClass("$MENU_PACKAGE.configuration.MenuSectionConfiguration")
             val presentationMode = section.requiredMethod("getPresentationMode")
             val row = cl.loadClass("${presentationMode.returnType.name}\$Row")
             return ConfigurableMenuBindings(
                 handle = sheet.requiredMethods("MenuBottomSheetHandle").single(),
-                rows =
-                    listOf("MenuItem", "MenuTextItem").map {
-                        item.requiredMethods(it).single()
-                    },
-                iconListItem =
-                    list.firstDeclared("ListItemKt.IconListItem") {
-                        it.name.startsWith("IconListItem-") &&
-                            it.takes(LIST_ITEM_DESCRIPTION, String::class.java) &&
-                            it.takes(LIST_ITEM_HEIGHT, Float::class.javaPrimitiveType) &&
-                            it.takes(ICON_LIST_ITEM_MAX_LABEL_LINES, Int::class.javaPrimitiveType)
-                    },
-                textListItem =
-                    list.firstDeclared("ListItemKt.TextListItem") {
-                        it.name.startsWith("TextListItem-") &&
-                            it.takes(TEXT_LIST_ITEM_DESCRIPTION, String::class.java) &&
-                            it.takes(TEXT_LIST_ITEM_HEIGHT, Float::class.javaPrimitiveType) &&
-                            it.takes(TEXT_LIST_ITEM_MAX_LABEL_LINES, Int::class.javaPrimitiveType)
-                    },
                 sectionId = section.requiredMethod("getId"),
                 presentationMode = presentationMode,
                 rowPresentation =
@@ -1145,21 +1118,6 @@ private fun XposedModule.hookConfigurableMenu(menu: ConfigurableMenuBindings) {
             stock
         }
     }
-    menu.rows.forEach { row ->
-        menuHook(row) { chain ->
-            if (switch.enabled) within(MenuScope.ROW) { chain.proceed() } else chain.proceed()
-        }
-    }
-    hookCompactRow(
-        menu.iconListItem,
-        maxLabelLinesAt = ICON_LIST_ITEM_MAX_LABEL_LINES,
-    )
-    hookCompactRow(
-        menu.textListItem,
-        descriptionAt = TEXT_LIST_ITEM_DESCRIPTION,
-        heightAt = TEXT_LIST_ITEM_HEIGHT,
-        maxLabelLinesAt = TEXT_LIST_ITEM_MAX_LABEL_LINES,
-    )
 }
 
 private fun XposedModule.hookMenuWindow(
@@ -1691,18 +1649,12 @@ private fun XposedModule.hookMenuRows(compose: ComposeBindings) {
         }
 }
 
-private fun XposedModule.hookCompactRow(
-    listItem: Method,
-    descriptionAt: Int = LIST_ITEM_DESCRIPTION,
-    heightAt: Int = LIST_ITEM_HEIGHT,
-    maxLabelLinesAt: Int? = null,
-) {
+private fun XposedModule.hookCompactRow(listItem: Method) {
     menuHook(listItem) { chain ->
         if (!switch.enabled || menuScope.get() != MenuScope.ROW) return@menuHook chain.proceed()
         val args = chain.args.toTypedArray<Any?>()
-        args[descriptionAt] = null
-        if (args[heightAt] in stockRowHeights) args[heightAt] = ROW_HEIGHT_DP
-        maxLabelLinesAt?.let { args[it] = SINGLE_LINE }
+        args[LIST_ITEM_DESCRIPTION] = null
+        if (args[LIST_ITEM_HEIGHT] in stockRowHeights) args[LIST_ITEM_HEIGHT] = ROW_HEIGHT_DP
         chain.proceed(args)
     }
 }
