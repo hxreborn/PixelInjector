@@ -1,0 +1,9 @@
+<resources>
+    <string name="release_notes_features">新功能</string>
+    <string name="release_notes_fixes">修复</string>
+    <string name="release_notes_performance">性能</string>
+    <string name="release_notes_security">安全</string>
+    <string name="release_notes_other">其他</string>
+    <string name="changelog_area_dependencies">依赖项</string>
+    <string name="changelog_area_utilities">实用工具</string>
+</resources>

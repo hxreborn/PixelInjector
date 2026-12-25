@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="contributors">贡献者</string>
+    <string name="contributor_owner">所有者</string>
+    <string name="contributor_diff_summary">%1$s，新增 %2$,d 行，删除 %3$,d 行</string>
+</resources>
