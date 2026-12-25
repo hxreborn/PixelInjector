@@ -34,6 +34,8 @@ import eu.hxreborn.pixelinjector.xposed.Tweak
 import eu.hxreborn.pixelinjector.xposed.hook.DexKit
 import io.github.libxposed.api.XposedModule
 import org.luckypray.dexkit.DexKitBridge
+import org.luckypray.dexkit.query.enums.UsingType
+import org.luckypray.dexkit.result.MethodData
 import java.lang.ref.WeakReference
 import java.lang.reflect.Constructor
 import java.lang.reflect.Field
@@ -50,6 +52,7 @@ private const val ACORN_THEME = "$THEME_PACKAGE.AcornThemeKt"
 private const val ACORN_COLORS = "$THEME_PACKAGE.AcornColorsKt"
 private const val COLOR_SCHEME = "androidx.compose.material3.ColorScheme"
 private const val ACORN_GRADIENT_SCHEME = "$THEME_PACKAGE.AcornGradientScheme"
+private const val THEME_PALETTES = 4
 private const val ACORN_THEME_GROUP = 0xC3118A42.toInt()
 private const val COLOR_SCHEME_LABEL = "ColorScheme(primary="
 private const val COLOR_STOP = "mozilla.components.compose.base.utils.ColorStop"
@@ -529,38 +532,35 @@ private class MaterialYouBindings(
                         ?: throw NoSuchMethodException("AcornTheme ColorScheme group")
                 val acornTheme = themeData.getMethodInstance(cl).apply { isAccessible = true }
                 val paletteClass = acornTheme.parameterTypes.first()
-                val firefoxTheme =
-                    bridge
-                        .findMethod {
-                            matcher {
-                                name("FirefoxTheme")
-                                paramCount(5)
-                                returnType("void")
-                            }
-                        }.singleOrNull { method ->
-                            method.usingFields.any {
-                                it.field.typeName ==
-                                    paletteClass.name
-                            }
-                        }
-                        ?: throw NoSuchMethodException("FirefoxTheme Acorn palettes")
 
-                fun paletteFields(method: org.luckypray.dexkit.result.MethodData) =
+                fun paletteFields(method: MethodData) =
                     method.usingFields
                         .filter { it.usingType.isRead() && it.field.typeName == paletteClass.name }
                         .map { it.field }
                         .distinct()
-                val palettes = paletteFields(firefoxTheme)
+                val themePalettes =
+                    bridge
+                        .findMethod {
+                            matcher {
+                                returnType("void")
+                                addUsingField {
+                                    field { type(paletteClass) }
+                                    usingType(UsingType.Read)
+                                }
+                            }
+                        }.singleOrNull { paletteFields(it).size == THEME_PALETTES }
+                        ?: throw NoSuchMethodException("Firefox theme Acorn palettes")
+                val palettes = paletteFields(themePalettes)
                 val defaults = paletteFields(themeData)
-                if (palettes.size != 4 || palettes.drop(2) != defaults) {
+                if (palettes.drop(2) != defaults) {
                     throw NoSuchFieldException(
-                        "FirefoxTheme private, OLED, dark and light palettes",
+                        "Firefox theme private, OLED, dark and light palettes",
                     )
                 }
                 val (privatePalette, oledPalette) =
                     palettes.take(2).map { field ->
                         field.getFieldInstance(cl).apply { isAccessible = true }.get(null)
-                            ?: throw NoSuchFieldException("FirefoxTheme.${field.name}")
+                            ?: throw NoSuchFieldException("Firefox theme palette ${field.name}")
                     }
                 val gradientClass =
                     acornTheme.parameterTypes[
@@ -570,14 +570,14 @@ private class MaterialYouBindings(
                 val gradients =
                     orNullIfMissing {
                         val sample =
-                            firefoxTheme.usingFields
+                            themePalettes.usingFields
                                 .firstOrNull {
                                     it.usingType.isRead() && it.field.typeName == gradientClass.name
                                 }?.field
                                 ?.getFieldInstance(cl)
                                 ?.apply { isAccessible = true }
                                 ?.get(null)
-                                ?: throw NoSuchFieldException("FirefoxTheme Acorn gradient scheme")
+                                ?: throw NoSuchFieldException("Firefox theme Acorn gradient scheme")
                         Gradients.resolveFromDex(cl, bridge, sample)
                     }
                 bindings(
