@@ -199,7 +199,7 @@
     <string name="betterfox_reset_confirm">Reset</string>
     <string name="betterfox_reset_done">Reset requested for the next browser start</string>
     <string name="betterfox_gecko_channel">Browser engine updates</string>
-    <string name="fingerprint_icon_outside_systemui">This ROM draws the fingerprint icon outside SystemUI</string>
+    <string name="fingerprint_icon_drawn_by_rom">This ROM draws its own fingerprint icon</string>
     <string name="sleep_root_failed">Sleep failed. Grant root to %1$s in your root manager</string>
     <string name="home_app_unsupported">Home app is %1$s. Needs Pixel Launcher or Launcher3</string>
 

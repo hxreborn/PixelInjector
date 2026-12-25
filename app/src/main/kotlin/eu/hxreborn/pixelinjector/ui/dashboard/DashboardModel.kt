@@ -212,7 +212,7 @@ private fun dashboardErrors(
                         }
 
                         InstallErrorKind.EXTERNAL_FINGERPRINT_ICON -> {
-                            resources.getString(R.string.fingerprint_icon_outside_systemui)
+                            resources.getString(R.string.fingerprint_icon_drawn_by_rom)
                         }
                     }
                 put(tweak, TileError(message, reportable = true, unavailable = error.kind.isUnavailable))

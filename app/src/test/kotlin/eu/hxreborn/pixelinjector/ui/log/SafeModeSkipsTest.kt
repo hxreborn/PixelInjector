@@ -78,8 +78,14 @@ class SafeModeSkipsTest {
 
     @Test
     fun externalFingerprintRendererIsSkippedButAnUnknownTargetIsReported() {
-        for (vendor in listOf("Samsung", "Transsion")) {
-            val external = NOT_FOUND.replace("no-class", "$vendor-draws-fingerprint-icon-outside-SystemUI")
+        val reasons =
+            listOf(
+                "Samsung-draws-fingerprint-icon-outside-SystemUI",
+                "Transsion-draws-fingerprint-icon-outside-SystemUI",
+                "Xiaomi-draws-fingerprint-icon-in-its-own-window",
+            )
+        for (reason in reasons) {
+            val external = NOT_FOUND.replace("no-class", reason)
             val failures = mapOf(SYSTEMUI to mapOf("FingerprintIcon" to external))
 
             assertFalse(isReportableMissingTarget(external))

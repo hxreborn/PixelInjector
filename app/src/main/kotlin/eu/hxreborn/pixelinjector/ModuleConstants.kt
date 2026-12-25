@@ -11,6 +11,7 @@ object ModuleConstants {
 
     const val SAMSUNG_FINGERPRINT_REASON = "Samsung-draws-fingerprint-icon-outside-SystemUI"
     const val TRANSSION_FINGERPRINT_REASON = "Transsion-draws-fingerprint-icon-outside-SystemUI"
+    const val XIAOMI_FINGERPRINT_REASON = "Xiaomi-draws-fingerprint-icon-in-its-own-window"
 
     val GBOARD_PACKAGES: Set<String> =
         setOf(

@@ -199,7 +199,7 @@
     <string name="betterfox_reset_confirm">重置</string>
     <string name="betterfox_reset_done">将在浏览器下次启动时重置</string>
     <string name="betterfox_gecko_channel">浏览器引擎更新</string>
-    <string name="fingerprint_icon_outside_systemui">此 ROM 的指纹图标不由系统界面绘制</string>
+    <string name="fingerprint_icon_drawn_by_rom">此 ROM 自行绘制指纹图标</string>
     <string name="sleep_root_failed">熄屏失败。请在 Root 管理器中为 %1$s 授予 Root 权限</string>
     <string name="home_app_unsupported">当前主屏幕应用为 %1$s。需要 Pixel 启动器或 Launcher3</string>
 

@@ -136,7 +136,11 @@ private fun isExternalFingerprintIcon(body: String): Boolean =
         field(body, "reason") in externalFingerprintReasons
 
 private val externalFingerprintReasons =
-    setOf(ModuleConstants.SAMSUNG_FINGERPRINT_REASON, ModuleConstants.TRANSSION_FINGERPRINT_REASON)
+    setOf(
+        ModuleConstants.SAMSUNG_FINGERPRINT_REASON,
+        ModuleConstants.TRANSSION_FINGERPRINT_REASON,
+        ModuleConstants.XIAOMI_FINGERPRINT_REASON,
+    )
 
 internal fun isReportableMissingTarget(body: String): Boolean = installErrorKind(body) == InstallErrorKind.TARGET_NOT_FOUND
 

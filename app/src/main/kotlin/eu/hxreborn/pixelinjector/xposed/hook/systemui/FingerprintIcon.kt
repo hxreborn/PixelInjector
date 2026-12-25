@@ -59,6 +59,7 @@ private const val TRANSSION_OPTICAL_HELPER =
 private const val TRANSSION_FINGERPRINT_STATE =
     "com.transsion.aod.dreams.controller.FingerprintUIStateController"
 private const val TRANSSION_FEATURE_OPTION = "com.transsion.systemui.common.feature.FeatureOption"
+private const val XIAOMI_CONFIGS = "com.miui.utils.configs.MiuiConfigs"
 private const val OPLUS_ICON_VIEW =
     "com.oplus.systemui.biometrics.finger.udfps.OnScreenFingerprintIcon"
 private const val ACCENT_ATTR = "wallpaperTextColorAccent"
@@ -704,10 +705,10 @@ private class FingerprintBindings(
                         (it as Enum<*>).name == "FINGERPRINT"
                     },
                 missingReason =
-                    if (transsionOptical) {
-                        ModuleConstants.TRANSSION_FINGERPRINT_REASON
-                    } else {
-                        NO_ICON_VIEW_REASON
+                    when {
+                        transsionOptical -> ModuleConstants.TRANSSION_FINGERPRINT_REASON
+                        xiaomiUnderDisplaySensor(cl) -> ModuleConstants.XIAOMI_FINGERPRINT_REASON
+                        else -> NO_ICON_VIEW_REASON
                     },
             )
         }
@@ -721,6 +722,12 @@ private class FingerprintBindings(
                         .requiredField("isTrKeyguardStyleSupport\$delegate")
                         .get(null)
                 delegate.javaClass.getMethod("getValue").invoke(delegate) == true
+            }.getOrDefault(false)
+
+        // MiuiSystemUI 20240808.0 AQ3A.250226.002
+        private fun xiaomiUnderDisplaySensor(cl: ClassLoader): Boolean =
+            resolving {
+                cl.loadClass(XIAOMI_CONFIGS).requiredField("GXZW_SENSOR").getBoolean(null)
             }.getOrDefault(false)
 
         // Android 14 SystemUI AP2A.240905.003
