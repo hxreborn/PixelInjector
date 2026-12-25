@@ -1,3 +1,16 @@
+## [2.3.0](https://github.com/hxreborn/PixelInjector/compare/v2.2.0...v2.3.0) (2026-12-25)
+
+### Features
+
+* **ui:** add Simplified Chinese translation ([c7f5587](https://github.com/hxreborn/PixelInjector/commit/c7f55873bd99890a3e350920b18e0c94465444d9)), closes [#143](https://github.com/hxreborn/PixelInjector/issues/143)
+
+### Bug Fixes
+
+* **tweak:** explain why FingerprintIcon has no effect on HyperOS ([5586919](https://github.com/hxreborn/PixelInjector/commit/55869197327e1161d19e72f81dab0148c2b3fbde)), closes [#144](https://github.com/hxreborn/PixelInjector/issues/144)
+* **tweak:** restore FirefoxClassicMenu on Nightly 164 ([306ad2b](https://github.com/hxreborn/PixelInjector/commit/306ad2becc06e10559c5de6ea9af6c02779dfcea)), closes [#142](https://github.com/hxreborn/PixelInjector/issues/142)
+* **tweak:** restore FirefoxMaterialYou on Nightly 164 ([11c9c8d](https://github.com/hxreborn/PixelInjector/commit/11c9c8d81f9eab9776335850c54c61351c296e96)), closes [#141](https://github.com/hxreborn/PixelInjector/issues/141)
+* **ui:** translate chip side and fingerprint style labels [skip ci] ([fd38202](https://github.com/hxreborn/PixelInjector/commit/fd3820203dec747755576578bef5d8cc8f0a1863)), closes [#143](https://github.com/hxreborn/PixelInjector/issues/143)
+
 ## [2.2.0](https://github.com/hxreborn/PixelInjector/compare/v2.1.1...v2.2.0) (2026-12-23)
 
 ### Features
