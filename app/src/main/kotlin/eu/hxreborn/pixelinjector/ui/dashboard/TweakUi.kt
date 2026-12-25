@@ -50,6 +50,7 @@ import eu.hxreborn.pixelinjector.ModuleConstants.KDE_CONNECT_PACKAGE
 import eu.hxreborn.pixelinjector.ModuleConstants.LAUNCHER_PACKAGES
 import eu.hxreborn.pixelinjector.R
 import eu.hxreborn.pixelinjector.Target
+import eu.hxreborn.pixelinjector.icons.FingerprintStyles
 import eu.hxreborn.pixelinjector.prefs.AppPrefs
 import eu.hxreborn.pixelinjector.prefs.BoolPref
 import eu.hxreborn.pixelinjector.prefs.IntPref
@@ -77,6 +78,25 @@ class TweakEditor(
     val destination: Destination,
     val summary: (AppPrefs, Resources) -> String,
 )
+
+private fun chipSideLabel(
+    side: String,
+    resources: Resources,
+): String =
+    resources.getString(
+        if (side == Prefs.DOWNLOAD_CHIP_RIGHT) R.string.download_chip_right else R.string.download_chip_left,
+    )
+
+private fun fingerprintStyleLabel(
+    style: String,
+    resources: Resources,
+): String =
+    when (style) {
+        FingerprintStyles.STOCK -> resources.getString(R.string.fingerprint_style_stock)
+        FingerprintStyles.NONE -> resources.getString(R.string.fingerprint_style_none)
+        FingerprintStyles.CUSTOM -> resources.getString(R.string.fingerprint_style_custom)
+        else -> style.replaceFirstChar(Char::uppercase)
+    }
 
 private const val PERCENT_MAX = 100
 private const val PERCENT_STEP = 10
@@ -210,8 +230,8 @@ val tweakUis: List<TweakUi> =
             R.string.tweak_now_playing_chip_desc,
             TweakGroup.SYSTEM_UI,
             editor =
-                TweakEditor(R.string.tweak_now_playing_chip_edit, null, Destination.NowPlayingChipEditor) { prefs, _ ->
-                    prefs[Prefs.NOW_PLAYING_CHIP_SIDE].replaceFirstChar(Char::uppercase)
+                TweakEditor(R.string.tweak_now_playing_chip_edit, null, Destination.NowPlayingChipEditor) { prefs, resources ->
+                    chipSideLabel(prefs[Prefs.NOW_PLAYING_CHIP_SIDE], resources)
                 },
         ),
         TweakUi(
@@ -221,8 +241,8 @@ val tweakUis: List<TweakUi> =
             R.string.tweak_download_chip_desc,
             TweakGroup.SYSTEM_UI,
             editor =
-                TweakEditor(R.string.tweak_download_chip_edit, null, Destination.DownloadChipEditor) { prefs, _ ->
-                    prefs[Prefs.DOWNLOAD_CHIP_SIDE].replaceFirstChar(Char::uppercase)
+                TweakEditor(R.string.tweak_download_chip_edit, null, Destination.DownloadChipEditor) { prefs, resources ->
+                    chipSideLabel(prefs[Prefs.DOWNLOAD_CHIP_SIDE], resources)
                 },
         ),
         TweakUi(
@@ -232,8 +252,8 @@ val tweakUis: List<TweakUi> =
             R.string.tweak_fingerprint_icon_desc,
             TweakGroup.SYSTEM_UI,
             editor =
-                TweakEditor(R.string.tweak_fingerprint_icon_edit, null, Destination.FingerprintIconEditor) { prefs, _ ->
-                    prefs[Prefs.FINGERPRINT_ICON_STYLE].substringBefore(':').ifEmpty { "stock" }.replaceFirstChar(Char::uppercase)
+                TweakEditor(R.string.tweak_fingerprint_icon_edit, null, Destination.FingerprintIconEditor) { prefs, resources ->
+                    fingerprintStyleLabel(prefs[Prefs.FINGERPRINT_ICON_STYLE].substringBefore(':'), resources)
                 },
         ),
         TweakUi(

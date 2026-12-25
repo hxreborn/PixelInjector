@@ -5,6 +5,7 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.graphics.Bitmap
 import android.graphics.ImageDecoder
+import android.icu.text.ListFormatter
 import android.net.Uri
 import android.os.Bundle
 import android.os.Process
@@ -796,7 +797,8 @@ class MainViewModel(
                 }
 
                 else -> {
-                    context.getString(R.string.force_stopped, stopped.joinToString(" and ", transform = ::label))
+                    val labels = ListFormatter.getInstance(context.resources.configuration.locales[0]).format(stopped.map(::label))
+                    context.getString(R.string.force_stopped, labels)
                 }
             }
         Toast.makeText(context, text, Toast.LENGTH_SHORT).show()
