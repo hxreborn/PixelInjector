@@ -42,4 +42,5 @@ __pycache__/
 *.md
 *.markdown
 !/README.md
+!/README.zh-CN.md
 !/CHANGELOG.md

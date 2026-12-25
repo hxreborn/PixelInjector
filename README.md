@@ -11,6 +11,10 @@
   <a href="#install"><img src="https://img.shields.io/badge/Android-14%2B-3DDC84?style=for-the-badge&logo=android&logoColor=white" alt="Android 14+"></a>
 </p>
 
+<p align="center">
+  <b>English</b> | <a href="https://github.com/hxreborn/PixelInjector/blob/main/README.zh-CN.md">简体中文</a>
+</p>
+
 <p align="center">Always-on Pixel fixes in one Xposed module</p>
 
 <details>
