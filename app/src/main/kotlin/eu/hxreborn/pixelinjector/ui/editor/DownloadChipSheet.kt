@@ -103,7 +103,7 @@ fun DownloadChipSheet(
     ) {
         SheetHeader(stringResource(R.string.tweak_download_chip))
         Strip(
-            right = side == Prefs.DOWNLOAD_CHIP_RIGHT,
+            right = side == Prefs.CHIP_SIDE_RIGHT,
             appIcon = icon == Prefs.DOWNLOAD_CHIP_APP,
             hideStatusIcon = hideStatusIcon,
         )
@@ -134,8 +134,8 @@ internal fun ChipSideTile(
     title = stringResource(R.string.download_chip_side),
     options =
         listOf(
-            Prefs.DOWNLOAD_CHIP_LEFT to stringResource(R.string.download_chip_left),
-            Prefs.DOWNLOAD_CHIP_RIGHT to stringResource(R.string.download_chip_right),
+            Prefs.CHIP_SIDE_LEFT to stringResource(R.string.download_chip_left),
+            Prefs.CHIP_SIDE_RIGHT to stringResource(R.string.download_chip_right),
         ),
     selected = side,
     onSelect = onSideChange,

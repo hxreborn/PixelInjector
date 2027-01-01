@@ -64,8 +64,9 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import eu.hxreborn.pixelinjector.R
-import eu.hxreborn.pixelinjector.prefs.NowPlayingChipFont
+import eu.hxreborn.pixelinjector.prefs.ChipFont
 import eu.hxreborn.pixelinjector.prefs.Prefs
+import eu.hxreborn.pixelinjector.prefs.customChipColor
 import eu.hxreborn.pixelinjector.ui.component.EditorSwitchTile
 import eu.hxreborn.pixelinjector.ui.component.ResetToDefaultButton
 import eu.hxreborn.pixelinjector.ui.component.SheetHeader
@@ -117,22 +118,23 @@ fun NowPlayingChipSheet(
     side: String,
     width: Int,
     scroll: Boolean,
-    titleFont: NowPlayingChipFont,
+    titleFont: ChipFont,
     textColor: Int,
     chipColor: Int,
     opacity: Int,
     onSideChange: (String) -> Unit,
     onWidthChange: (Int) -> Unit,
     onScrollChange: (Boolean) -> Unit,
-    onTitleFontChange: (NowPlayingChipFont) -> Unit,
+    onTitleFontChange: (ChipFont) -> Unit,
     onTextColorChange: (Int) -> Unit,
     onChipColorChange: (Int) -> Unit,
     onOpacityChange: (Int) -> Unit,
+    isDefault: Boolean,
     onResetToDefault: () -> Unit,
 ) {
     var titleWidth by remember(width) { mutableFloatStateOf(width.toFloat()) }
     var chipOpacity by remember(opacity) {
-        mutableFloatStateOf(opacity.coerceIn(Prefs.NOW_PLAYING_OPACITY_MIN, Prefs.NOW_PLAYING_OPACITY_MAX).toFloat())
+        mutableFloatStateOf(opacity.coerceIn(Prefs.CHIP_OPACITY_MIN, Prefs.CHIP_OPACITY_MAX).toFloat())
     }
     var textColorDraft by remember(textColor) { mutableIntStateOf(textColor) }
     var chipColorDraft by remember(chipColor) { mutableIntStateOf(chipColor) }
@@ -140,14 +142,6 @@ fun NowPlayingChipSheet(
         Modifier.fillMaxHeight(SHEET_HEIGHT).padding(SheetPadding),
         verticalArrangement = Arrangement.spacedBy(SectionGap),
     ) {
-        val isDefault =
-            side == Prefs.NOW_PLAYING_CHIP_SIDE.default &&
-                width == Prefs.NOW_PLAYING_CHIP_WIDTH.default &&
-                scroll == Prefs.NOW_PLAYING_CHIP_SCROLL.default &&
-                titleFont.preferenceValue == Prefs.NOW_PLAYING_CHIP_FONT.default &&
-                textColor == Prefs.NOW_PLAYING_CHIP_TEXT_COLOR.default &&
-                chipColor == Prefs.NOW_PLAYING_CHIP_COLOR.default &&
-                opacity == Prefs.NOW_PLAYING_CHIP_OPACITY.default
         SheetHeader(
             title = stringResource(R.string.tweak_now_playing_chip),
             action = { ResetToDefaultButton(enabled = !isDefault, onClick = onResetToDefault) },
@@ -163,30 +157,17 @@ fun NowPlayingChipSheet(
             Modifier.weight(1f).verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(SectionGap),
         ) {
-            ChipChoiceTile(
-                title = stringResource(R.string.download_chip_side),
-                options =
-                    listOf(
-                        Prefs.DOWNLOAD_CHIP_LEFT to stringResource(R.string.download_chip_left),
-                        Prefs.DOWNLOAD_CHIP_RIGHT to stringResource(R.string.download_chip_right),
-                    ),
-                selected = side,
-                onSelect = onSideChange,
+            ChipSideTile(side, onSideChange)
+            ChipSliderTile(
+                title = stringResource(R.string.now_playing_chip_width),
+                valueText = stringResource(R.string.now_playing_chip_width_value, titleWidth.roundToInt()),
+                value = titleWidth,
+                valueRange = Prefs.NOW_PLAYING_WIDTH_MIN.toFloat()..Prefs.NOW_PLAYING_WIDTH_MAX.toFloat(),
+                onValueChange = { titleWidth = it },
+                onValueChangeFinished = { onWidthChange(titleWidth.roundToInt()) },
             )
-            Tile(shape = TileShape) {
-                Column(Modifier.weight(1f)) {
-                    Text(stringResource(R.string.now_playing_chip_width), style = AppText.tileTitle)
-                    Text(stringResource(R.string.now_playing_chip_width_value, titleWidth.roundToInt()), style = AppText.tileTitle)
-                    Slider(
-                        value = titleWidth,
-                        onValueChange = { titleWidth = it },
-                        onValueChangeFinished = { onWidthChange(titleWidth.roundToInt()) },
-                        valueRange = Prefs.NOW_PLAYING_WIDTH_MIN.toFloat()..Prefs.NOW_PLAYING_WIDTH_MAX.toFloat(),
-                    )
-                }
-            }
             EditorSwitchTile(stringResource(R.string.now_playing_chip_scroll), scroll, onScrollChange)
-            ChipFontTile(titleFont, onTitleFontChange)
+            ChipFontTile(stringResource(R.string.now_playing_chip_font), titleFont, onTitleFontChange)
             ChipColorTile(
                 title = stringResource(R.string.now_playing_chip_text_color),
                 color = textColorDraft,
@@ -199,18 +180,14 @@ fun NowPlayingChipSheet(
                 onDraftChange = { chipColorDraft = it },
                 onColorChange = onChipColorChange,
             )
-            Tile(shape = TileShape) {
-                Column(Modifier.weight(1f)) {
-                    Text(stringResource(R.string.now_playing_chip_opacity), style = AppText.tileTitle)
-                    Text(stringResource(R.string.now_playing_chip_opacity_value, chipOpacity.roundToInt()), style = AppText.tileTitle)
-                    Slider(
-                        value = chipOpacity,
-                        onValueChange = { chipOpacity = it },
-                        onValueChangeFinished = { onOpacityChange(chipOpacity.roundToInt()) },
-                        valueRange = Prefs.NOW_PLAYING_OPACITY_MIN.toFloat()..Prefs.NOW_PLAYING_OPACITY_MAX.toFloat(),
-                    )
-                }
-            }
+            ChipSliderTile(
+                title = stringResource(R.string.now_playing_chip_opacity),
+                valueText = stringResource(R.string.now_playing_chip_opacity_value, chipOpacity.roundToInt()),
+                value = chipOpacity,
+                valueRange = Prefs.CHIP_OPACITY_MIN.toFloat()..Prefs.CHIP_OPACITY_MAX.toFloat(),
+                onValueChange = { chipOpacity = it },
+                onValueChangeFinished = { onOpacityChange(chipOpacity.roundToInt()) },
+            )
         }
     }
 }
@@ -220,10 +197,49 @@ private fun ChipPreview(
     textColor: Int,
     chipColor: Int,
     opacity: Int,
-    font: NowPlayingChipFont,
+    font: ChipFont,
     titleWidth: Int,
 ) {
     val fontFamily = remember(font) { FontFamily(font.typeface()) }
+    ChipPreviewBars { statusBarTint ->
+        PreviewChip(
+            textColor = customColor(textColor) ?: statusBarTint,
+            pillColor = (customColor(chipColor) ?: statusBarTint).copy(alpha = opacity / Prefs.CHIP_OPACITY_MAX.toFloat()),
+            fontFamily = fontFamily,
+            titleWidth = titleWidth,
+        )
+    }
+}
+
+@Composable
+internal fun ChipSliderTile(
+    title: String,
+    valueText: String,
+    value: Float,
+    valueRange: ClosedFloatingPointRange<Float>,
+    onValueChange: (Float) -> Unit,
+    onValueChangeFinished: () -> Unit,
+    steps: Int = 0,
+    footer: @Composable () -> Unit = {},
+) {
+    Tile(shape = TileShape) {
+        Column(Modifier.weight(1f)) {
+            Text(title, style = AppText.tileTitle)
+            Text(valueText, style = AppText.tileTitle)
+            Slider(
+                value = value,
+                onValueChange = onValueChange,
+                onValueChangeFinished = onValueChangeFinished,
+                valueRange = valueRange,
+                steps = steps,
+            )
+            footer()
+        }
+    }
+}
+
+@Composable
+internal fun ChipPreviewBars(chip: @Composable (statusBarTint: Color) -> Unit) {
     val barShape = MaterialTheme.shapes.medium
     Row(horizontalArrangement = Arrangement.spacedBy(FieldGap)) {
         listOf(Color.Black to Color.White, Color.White to Color.Black).forEach { (barColor, statusBarTint) ->
@@ -237,12 +253,7 @@ private fun ChipPreview(
                     .padding(horizontal = PreviewBarPadding, vertical = PreviewChipPadding),
                 contentAlignment = Alignment.CenterStart,
             ) {
-                PreviewChip(
-                    textColor = customColor(textColor) ?: statusBarTint,
-                    pillColor = (customColor(chipColor) ?: statusBarTint).copy(alpha = opacity / Prefs.NOW_PLAYING_OPACITY_MAX.toFloat()),
-                    fontFamily = fontFamily,
-                    titleWidth = titleWidth,
-                )
+                chip(statusBarTint)
             }
         }
     }
@@ -280,16 +291,17 @@ private fun PreviewChip(
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-private fun ChipFontTile(
-    font: NowPlayingChipFont,
-    onSelect: (NowPlayingChipFont) -> Unit,
+internal fun ChipFontTile(
+    title: String,
+    font: ChipFont,
+    onSelect: (ChipFont) -> Unit,
 ) {
     var open by remember { mutableStateOf(false) }
-    val options = remember { NowPlayingChipFont.entries.filter { it.isAvailable } }
+    val options = remember { ChipFont.entries.filter { it.isAvailable } }
     Box {
         Tile(shape = TileShape, onClick = { open = true }) {
             TileText(
-                title = stringResource(R.string.now_playing_chip_font),
+                title = title,
                 supporting = stringResource(font.labelRes),
                 supportingStyle = AppText.tileSupporting.copy(fontFamily = remember(font) { FontFamily(font.typeface()) }),
             )
@@ -317,13 +329,13 @@ private fun ChipFontTile(
 }
 
 @Composable
-private fun ChipColorTile(
+internal fun ChipColorTile(
     title: String,
     color: Int,
     onDraftChange: (Int) -> Unit,
     onColorChange: (Int) -> Unit,
 ) {
-    val follows = color == Prefs.NOW_PLAYING_COLOR_FOLLOWS_STATUS_BAR
+    val follows = color == Prefs.CHIP_COLOR_FOLLOWS_STATUS_BAR
     val presets = presetColors()
     val isCustom = !follows && color !in presets
     val customSeed = if (isCustom) color else MaterialTheme.colorScheme.primary.toArgb()
@@ -349,7 +361,7 @@ private fun ChipColorTile(
                     fill = followsStatusBarFill,
                     description = stringResource(R.string.now_playing_chip_color_follows),
                     selected = follows,
-                    onClick = { choose(Prefs.NOW_PLAYING_COLOR_FOLLOWS_STATUS_BAR) },
+                    onClick = { choose(Prefs.CHIP_COLOR_FOLLOWS_STATUS_BAR) },
                 )
                 presets.forEach { preset ->
                     ColorSwatch(
@@ -532,6 +544,6 @@ private fun Int.toHsv(): Hsv {
 
 private fun Int.hexCode(): String = "#%06X".format(this and RGB_MASK)
 
-private fun customColor(stored: Int): Color? = stored.takeIf { (it and OPAQUE_ALPHA) == OPAQUE_ALPHA }?.let(::Color)
+internal fun customColor(stored: Int): Color? = customChipColor(stored)?.let(::Color)
 
 private fun Char.isHexDigit(): Boolean = this in '0'..'9' || this in 'a'..'f' || this in 'A'..'F'

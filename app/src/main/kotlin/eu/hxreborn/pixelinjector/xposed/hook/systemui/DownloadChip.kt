@@ -58,8 +58,6 @@ private const val ICON_GAP_DP = 3
 private const val BAR_HEIGHT_DP = 3
 private const val PILL_ALPHA = 0x33
 private const val TRACK_ALPHA = 0x55
-private const val ALPHA_SHIFT = 24
-private const val ALPHA_MASK = 0x00FFFFFF
 
 @Volatile private var chip: LinearLayout? = null
 
@@ -86,7 +84,7 @@ private val switch =
 private val rightSide =
     Value(Prefs.DOWNLOAD_CHIP_SIDE, onLoad = { chip?.post(::place) }) {
         it ==
-            Prefs.DOWNLOAD_CHIP_RIGHT
+            Prefs.CHIP_SIDE_RIGHT
     }
 private val appIcon =
     Value(Prefs.DOWNLOAD_CHIP_ICON, onLoad = { chip?.post(::refreshIcon) }) {
@@ -228,14 +226,7 @@ private class ChipBindings(
                 onFinishInflate = cl.loadClass(STATUS_BAR_VIEW).requiredMethod("onFinishInflate"),
                 listenerCallbacks = listenerCallbacks,
                 darkChangedCallbacks = resolveStatusBarTint(cl),
-                keyguardState =
-                    resolving {
-                        cl.loadClass(KEYGUARD_STATE).requiredMethod(
-                            "notifyKeyguardState",
-                            Boolean::class.javaPrimitiveType,
-                            Boolean::class.javaPrimitiveType,
-                        )
-                    }.getOrNull(),
+                keyguardState = resolveKeyguardState(cl),
                 headsUpChanges = headsUpManager?.let(::headsUpChangeMethods).orEmpty(),
                 headsUpQuery = headsUpManager?.let(::headsUpQueryMethod),
                 iconHider = resolving { IconHider.resolve(cl) }.getOrNull(),
@@ -383,11 +374,6 @@ private fun applyTint(view: LinearLayout) {
         progressBackgroundTintList = ColorStateList.valueOf(withAlpha(color, TRACK_ALPHA))
     }
 }
-
-private fun withAlpha(
-    color: Int,
-    alpha: Int,
-): Int = (alpha shl ALPHA_SHIFT) or (color and ALPHA_MASK)
 
 private fun hasProgress(notification: Notification): Boolean {
     val extras = notification.extras ?: return false

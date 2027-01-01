@@ -10,7 +10,6 @@ import android.media.MediaMetadata
 import android.media.session.MediaController
 import android.media.session.MediaSessionManager
 import android.media.session.PlaybackState
-import android.os.Build
 import android.os.Handler
 import android.os.HandlerThread
 import android.os.Looper
@@ -22,19 +21,14 @@ import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
 import eu.hxreborn.pixelinjector.Target
-import eu.hxreborn.pixelinjector.prefs.NowPlayingChipFont
+import eu.hxreborn.pixelinjector.prefs.ChipFont
 import eu.hxreborn.pixelinjector.prefs.Prefs
-import eu.hxreborn.pixelinjector.util.member
-import eu.hxreborn.pixelinjector.util.reason
-import eu.hxreborn.pixelinjector.util.requiredMethod
-import eu.hxreborn.pixelinjector.util.resolving
-import eu.hxreborn.pixelinjector.util.signature
+import eu.hxreborn.pixelinjector.prefs.customChipColor
 import eu.hxreborn.pixelinjector.xposed.Logger
 import eu.hxreborn.pixelinjector.xposed.Switch
 import eu.hxreborn.pixelinjector.xposed.Tweak
 import eu.hxreborn.pixelinjector.xposed.Value
 import io.github.libxposed.api.XposedModule
-import java.lang.reflect.Method
 import java.util.concurrent.CopyOnWriteArrayList
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
@@ -49,9 +43,6 @@ private const val ICON_DP = 12
 private const val PADDING_DP = 4
 private const val GAP_DP = 3
 private const val TITLE_SP = 11f
-private const val ALPHA_OPAQUE = 0xFF
-private const val ALPHA_SHIFT = 24
-private const val COLOR_MASK = 0x00FFFFFF
 private const val TEARDOWN_SECONDS = 3L
 private const val MARQUEE_FOREVER = -1
 
@@ -70,7 +61,7 @@ private val enabled = Switch(Prefs.NOW_PLAYING_CHIP) { updateSessions() }
 private val rightSide =
     Value(Prefs.NOW_PLAYING_CHIP_SIDE, onLoad = { postUi(::place) }) {
         it ==
-            Prefs.DOWNLOAD_CHIP_RIGHT
+            Prefs.CHIP_SIDE_RIGHT
     }
 private val titleWidth =
     Value(Prefs.NOW_PLAYING_CHIP_WIDTH, onLoad = {
@@ -81,7 +72,7 @@ private val titleFont =
     Value(
         Prefs.NOW_PLAYING_CHIP_FONT,
         onLoad = { postUi(::setTitleTypeface) },
-        map = NowPlayingChipFont::fromPreference,
+        map = ChipFont::fromPreference,
     )
 private val textColor =
     Value(Prefs.NOW_PLAYING_CHIP_TEXT_COLOR, onLoad = { postUi(::applyTint) }) { it }
@@ -89,7 +80,7 @@ private val chipColor =
     Value(Prefs.NOW_PLAYING_CHIP_COLOR, onLoad = { postUi(::applyTint) }) { it }
 private val chipOpacity =
     Value(Prefs.NOW_PLAYING_CHIP_OPACITY, onLoad = { postUi(::applyTint) }) {
-        it.coerceIn(Prefs.NOW_PLAYING_OPACITY_MIN, Prefs.NOW_PLAYING_OPACITY_MAX)
+        it.coerceIn(Prefs.CHIP_OPACITY_MIN, Prefs.CHIP_OPACITY_MAX)
     }
 
 internal val nowPlayingChip =
@@ -149,27 +140,6 @@ private fun saveNowPlayingChipState(): HashMap<String, Any?> {
         STATE_CHIP to chip,
         STATE_TINT to tint,
     )
-}
-
-private class NowPlayingBindings(
-    val inflate: Method,
-    val tint: List<Method>,
-    val keyguardState: Method?,
-) {
-    companion object {
-        fun resolve(cl: ClassLoader): NowPlayingBindings =
-            NowPlayingBindings(
-                cl.loadClass(STATUS_BAR_VIEW).requiredMethod("onFinishInflate"),
-                resolveStatusBarTint(cl).also { check(it.isNotEmpty()) { "Clock.onDarkChanged" } },
-                resolving {
-                    cl.loadClass(KEYGUARD_STATE).requiredMethod(
-                        "notifyKeyguardState",
-                        Boolean::class.javaPrimitiveType,
-                        Boolean::class.javaPrimitiveType,
-                    )
-                }.getOrNull(),
-            )
-    }
 }
 
 private fun postUi(action: () -> Unit) {
@@ -245,13 +215,9 @@ private fun setTitleTypeface() {
 
 private fun applyTint() {
     val view = chip ?: return
-    val pillRgb = (customColor(chipColor.value) ?: tint) and COLOR_MASK
-    val pillAlpha = chipOpacity.value * ALPHA_OPAQUE / Prefs.NOW_PLAYING_OPACITY_MAX
-    (view.background as GradientDrawable).setColor((pillAlpha shl ALPHA_SHIFT) or pillRgb)
-    view.titleView.setTextColor(customColor(textColor.value) ?: tint)
+    view.setPillColor(customChipColor(chipColor.value) ?: tint, chipOpacity.value)
+    view.titleView.setTextColor(customChipColor(textColor.value) ?: tint)
 }
-
-private fun customColor(stored: Int): Int? = stored.takeIf { it ushr ALPHA_SHIFT == ALPHA_OPAQUE }
 
 private fun render() {
     chip?.visibility =
@@ -416,49 +382,21 @@ private class ChipSessions(
     }
 }
 
-private fun XposedModule.installNowPlayingChip(cl: ClassLoader): Boolean {
-    val bindings =
-        resolving { NowPlayingBindings.resolve(cl) }.getOrElse {
-            Logger.error(
-                "target not found tweak=$TWEAK member=${it.member()} " +
-                    "build=${Build.ID} reason=${it.reason()}",
-            )
-            return false
-        }
-    val tintMembers = bindings.tint.joinToString { it.signature() }
-    val keyguardMember = bindings.keyguardState?.signature() ?: "no-keyguard"
-    Logger.info(
-        "resolved tweak=$TWEAK members=${bindings.inflate.signature()},$tintMembers,$keyguardMember",
+private fun XposedModule.installNowPlayingChip(cl: ClassLoader): Boolean =
+    installStatusBarChip(
+        cl,
+        StatusBarChipHost(
+            tweak = TWEAK,
+            bar = { bar },
+            postUi = ::postUi,
+            attach = ::attach,
+            onTint = { color ->
+                tint = color
+                applyTint()
+            },
+            onKeyguardShown = { shown ->
+                keyguardShown = shown
+                render()
+            },
+        ),
     )
-    hook(bindings.inflate).intercept { chain ->
-        val result = chain.proceed()
-        isolateChipCallback(TWEAK, "inflate") {
-            val view = chain.thisObject as ViewGroup
-            postUi { attach(view) }
-        }
-        result
-    }
-    installStatusBarTint(bindings.tint, TWEAK, host = { bar }) { color ->
-        postUi {
-            tint = color
-            applyTint()
-        }
-    }
-    bindings.keyguardState?.let { method ->
-        hook(method).intercept { chain ->
-            val result = chain.proceed()
-            isolateChipCallback(TWEAK, "keyguard") {
-                val shown = chain.getArg(0) as Boolean && !(chain.getArg(1) as Boolean)
-                postUi {
-                    keyguardShown = shown
-                    render()
-                }
-            }
-            result
-        }
-    }
-    postUi {
-        if (bar == null) findLiveStatusBar(bindings.inflate.declaringClass)?.let(::attach)
-    }
-    return true
-}

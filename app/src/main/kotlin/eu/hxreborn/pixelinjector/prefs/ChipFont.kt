@@ -16,7 +16,12 @@ private val googleSansFlexFile: File? by lazy {
     GOOGLE_SANS_FLEX_PATHS.map(::File).firstOrNull(File::canRead)
 }
 
-enum class NowPlayingChipFont(
+private const val MEDIUM_WEIGHT = 500
+
+fun mediumTypeface(base: Typeface = Typeface.DEFAULT): Typeface =
+    Typeface.create(base, MEDIUM_WEIGHT, false)
+
+enum class ChipFont(
     val labelRes: Int,
     val preferenceValue: String,
     private val familyName: String? = null,
@@ -58,7 +63,7 @@ enum class NowPlayingChipFont(
     }
 
     companion object {
-        fun fromPreference(value: String): NowPlayingChipFont =
+        fun fromPreference(value: String): ChipFont =
             entries.firstOrNull { it.preferenceValue == value } ?: DEFAULT
     }
 }

@@ -52,7 +52,7 @@ import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.ui.NavDisplay
 import eu.hxreborn.pixelinjector.R
-import eu.hxreborn.pixelinjector.prefs.NowPlayingChipFont
+import eu.hxreborn.pixelinjector.prefs.ChipFont
 import eu.hxreborn.pixelinjector.prefs.Prefs
 import eu.hxreborn.pixelinjector.support.ReportConfig
 import eu.hxreborn.pixelinjector.support.UPDATE_NOTIFICATION_CHANNEL
@@ -390,7 +390,7 @@ private fun AppNavigation(
                         side = prefs[Prefs.NOW_PLAYING_CHIP_SIDE],
                         width = prefs[Prefs.NOW_PLAYING_CHIP_WIDTH],
                         scroll = prefs[Prefs.NOW_PLAYING_CHIP_SCROLL],
-                        titleFont = NowPlayingChipFont.fromPreference(prefs[Prefs.NOW_PLAYING_CHIP_FONT]),
+                        titleFont = ChipFont.fromPreference(prefs[Prefs.NOW_PLAYING_CHIP_FONT]),
                         textColor = prefs[Prefs.NOW_PLAYING_CHIP_TEXT_COLOR],
                         chipColor = prefs[Prefs.NOW_PLAYING_CHIP_COLOR],
                         opacity = prefs[Prefs.NOW_PLAYING_CHIP_OPACITY],
@@ -401,6 +401,7 @@ private fun AppNavigation(
                         onTextColorChange = { viewModel.save(Prefs.NOW_PLAYING_CHIP_TEXT_COLOR, it) },
                         onChipColorChange = { viewModel.save(Prefs.NOW_PLAYING_CHIP_COLOR, it) },
                         onOpacityChange = { viewModel.save(Prefs.NOW_PLAYING_CHIP_OPACITY, it) },
+                        isDefault = prefs.hasDefaults(Prefs.NOW_PLAYING_CHIP_LAYOUT),
                         onResetToDefault = { viewModel.resetToDefault(Prefs.NOW_PLAYING_CHIP_LAYOUT) },
                     )
                 }

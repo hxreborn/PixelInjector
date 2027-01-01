@@ -62,6 +62,8 @@ class AppPrefs(
     @Suppress("UNCHECKED_CAST")
     operator fun <T : Any> get(spec: PrefSpec<T>): T = values[spec.key] as T? ?: spec.default
 
+    fun hasDefaults(specs: List<PrefSpec<*>>): Boolean = specs.all { this[it] == it.default }
+
     override fun equals(other: Any?): Boolean = other is AppPrefs && other.values == values
 
     override fun hashCode(): Int = values.hashCode()

@@ -94,7 +94,7 @@ private fun chipSideLabel(
     resources: Resources,
 ): String =
     resources.getString(
-        if (side == Prefs.DOWNLOAD_CHIP_RIGHT) R.string.download_chip_right else R.string.download_chip_left,
+        if (side == Prefs.CHIP_SIDE_RIGHT) R.string.download_chip_right else R.string.download_chip_left,
     )
 
 private fun fingerprintStyleLabel(
