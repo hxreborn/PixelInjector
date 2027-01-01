@@ -252,9 +252,15 @@ internal fun SlideTile(
     ChildTile {
         Column(Modifier.weight(1f)) {
             Row(Modifier.padding(end = SliderLabelEndPadding), verticalAlignment = Alignment.CenterVertically) {
-                ChildText(stringResource(tile.title), stringResource(tile.slider.description))
+                ChildText(stringResource(tile.title), null)
                 ChildValue(value.toString())
             }
+            Text(
+                stringResource(tile.slider.description),
+                style = AppText.tileSupporting,
+                color = MaterialTheme.colorScheme.outline,
+                modifier = Modifier.padding(end = SliderLabelEndPadding),
+            )
             Slider(
                 value = value.toFloat(),
                 onValueChange = { value = it.roundToInt() },
