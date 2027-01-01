@@ -25,6 +25,9 @@ sealed interface Destination : NavKey {
     data object PillShotApps : Destination
 
     @Serializable
+    data object HideVpnApps : Destination
+
+    @Serializable
     data object SoundEditor : Destination
 
     @Serializable

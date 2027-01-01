@@ -111,6 +111,9 @@
     <string name="tweak_files_sort_by_date_desc">打开文件夹时按最新排序，而不是按名称排序</string>
     <string name="tweak_kde_connect_quiet">KDE Connect Quiet</string>
     <string name="tweak_kde_connect_quiet_desc">阻止 KDE Connect 持续占用 Wi-Fi 组播锁</string>
+    <string name="tweak_hide_vpn">隐藏 VPN</string>
+    <string name="tweak_hide_vpn_apps">所选应用</string>
+    <string name="tweak_hide_vpn_desc">将 VPN 作为普通网络报告给所选应用</string>
     <string name="tweak_gh_fast_pass">GH FastPass</string>
     <string name="tweak_gh_fast_pass_desc">自动关闭 GitHub 应用中已批准的双重验证对话框</string>
     <string name="tweak_firefox_material_you">Material You 配色</string>

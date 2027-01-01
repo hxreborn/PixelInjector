@@ -68,6 +68,7 @@ I test on Pixel phones. If a tweak fails on another ROM, please refer to [Report
 
 - **Force NEW_TASK**: adds NEW_TASK to activity starts that match your rules.
 - **Clipboard in background**: allows selected apps to read the clipboard in the background.
+- **Hide VPN**: reports the VPN as a regular network to selected apps.
 - **Screen off animation**: replaces the screen-off fade with a CRT animation. Frame math from the [YRRPs Lineage CRT](https://github.com/YRRPs/android_frameworks_base/pull/5).
 
 ### <img src="https://raw.githubusercontent.com/hxreborn/PixelInjector/main/assets/icons/home.svg" width="20" alt=""> Launcher

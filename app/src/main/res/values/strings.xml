@@ -111,6 +111,9 @@
     <string name="tweak_files_sort_by_date_desc">Opens folders sorted by newest instead of by name</string>
     <string name="tweak_kde_connect_quiet">KDE Connect Quiet</string>
     <string name="tweak_kde_connect_quiet_desc">Stops KDE Connect from holding the Wi-Fi multicast lock</string>
+    <string name="tweak_hide_vpn">Hide VPN</string>
+    <string name="tweak_hide_vpn_apps">Selected apps</string>
+    <string name="tweak_hide_vpn_desc">Reports the VPN as a regular network to selected apps</string>
     <string name="tweak_gh_fast_pass">GH FastPass</string>
     <string name="tweak_gh_fast_pass_desc">Closes the approved 2FA dialog in the GitHub app</string>
     <string name="tweak_firefox_material_you">Material You colors</string>

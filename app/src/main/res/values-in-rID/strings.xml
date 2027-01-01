@@ -111,6 +111,9 @@
     <string name="tweak_files_sort_by_date_desc">Membuka folder yang diurutkan berdasarkan terbaru alih-alih berdasarkan nama</string>
     <string name="tweak_kde_connect_quiet">KDE Connect Quiet</string>
     <string name="tweak_kde_connect_quiet_desc">Menghentikan KDE Connect agar tidak menahan kunci multicast Wi-Fi</string>
+    <string name="tweak_hide_vpn">Sembunyikan VPN</string>
+    <string name="tweak_hide_vpn_apps">Aplikasi yang dipilih</string>
+    <string name="tweak_hide_vpn_desc">Melaporkan VPN sebagai jaringan biasa ke aplikasi yang dipilih</string>
     <string name="tweak_gh_fast_pass">GH FastPass</string>
     <string name="tweak_gh_fast_pass_desc">Menutup dialog 2FA yang disetujui di aplikasi GitHub</string>
     <string name="tweak_firefox_material_you">Warna Material You</string>

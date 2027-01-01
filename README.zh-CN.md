@@ -68,6 +68,7 @@
 
 - **强制 NEW_TASK**：启动符合规则的 Activity 时添加 NEW_TASK。
 - **后台读取剪贴板**：允许所选应用在后台读取剪贴板。
+- **隐藏 VPN**：向所选应用将 VPN 报告为普通网络。
 - **熄屏动画**：将熄屏淡出效果替换为 CRT 动画。帧计算来自 [YRRPs Lineage CRT](https://github.com/YRRPs/android_frameworks_base/pull/5)。
 
 ### <img src="https://raw.githubusercontent.com/hxreborn/PixelInjector/main/assets/icons/home.svg" width="20" alt=""> 启动器

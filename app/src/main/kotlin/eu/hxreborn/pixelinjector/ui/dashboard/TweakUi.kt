@@ -41,6 +41,7 @@ import androidx.compose.material.icons.outlined.Tune
 import androidx.compose.material.icons.outlined.Tv
 import androidx.compose.material.icons.outlined.UnfoldMore
 import androidx.compose.material.icons.outlined.VolumeOff
+import androidx.compose.material.icons.outlined.VpnLock
 import androidx.compose.material.icons.outlined.WifiOff
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -380,6 +381,18 @@ val tweakUis: List<TweakUi> =
                 },
         ),
         TweakUi(
+            "HideVpn",
+            Prefs.HIDE_VPN,
+            R.string.tweak_hide_vpn,
+            R.string.tweak_hide_vpn_desc,
+            TweakGroup.SYSTEM,
+            editor =
+                TweakEditor(R.string.tweak_hide_vpn_apps, null, Destination.HideVpnApps) { prefs, resources ->
+                    val count = prefs[Prefs.HIDE_VPN_APPS].size
+                    resources.getQuantityString(R.plurals.tweak_value_apps, count, count)
+                },
+        ),
+        TweakUi(
             "CrtScreenOff",
             Prefs.CRT_SCREEN_OFF,
             R.string.tweak_crt_screen_off,
@@ -551,6 +564,7 @@ private val tweakSymbols: Map<String, ImageVector> =
         "FirefoxLoadingIndicator" to Icons.Outlined.Refresh,
         "FirefoxClassicMenu" to Icons.Outlined.MoreVert,
         "FirefoxBetterfox" to Icons.Outlined.Tune,
+        "HideVpn" to Icons.Outlined.VpnLock,
     )
 
 @Composable

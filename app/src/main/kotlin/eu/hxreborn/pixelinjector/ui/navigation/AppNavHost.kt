@@ -351,6 +351,15 @@ private fun AppNavigation(
                         onSelectedChange = { viewModel.save(Prefs.CLIPBOARD_APPS, it) },
                     )
                 }
+                entry<Destination.HideVpnApps>(metadata = BottomSheetSceneStrategy.bottomSheet()) {
+                    AppsSheet(
+                        title = R.string.tweak_hide_vpn_apps,
+                        description = R.string.tweak_hide_vpn_desc,
+                        apps = launcherApps,
+                        selected = prefs[Prefs.HIDE_VPN_APPS],
+                        onSelectedChange = { viewModel.save(Prefs.HIDE_VPN_APPS, it) },
+                    )
+                }
                 entry<Destination.PillShotApps>(metadata = BottomSheetSceneStrategy.bottomSheet()) {
                     AppsSheet(
                         title = R.string.tweak_pill_shot_apps,
