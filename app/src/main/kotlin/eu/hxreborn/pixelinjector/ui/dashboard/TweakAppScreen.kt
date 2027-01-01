@@ -1,9 +1,11 @@
 package eu.hxreborn.pixelinjector.ui.dashboard
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.MaterialTheme
@@ -16,11 +18,13 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import eu.hxreborn.pixelinjector.R
 import eu.hxreborn.pixelinjector.ui.component.SectionGap
+import eu.hxreborn.pixelinjector.ui.component.SectionHeader
 import eu.hxreborn.pixelinjector.ui.component.breakAtDots
 import eu.hxreborn.pixelinjector.ui.component.tileGroup
 import eu.hxreborn.pixelinjector.ui.navigation.Destination
@@ -30,6 +34,7 @@ import eu.hxreborn.pixelinjector.ui.theme.AppText
 private val TitleIconGap = 8.dp
 private const val NOT_IN_SCOPE_KEY = "not-in-scope"
 private const val STATUS_KEY = "status"
+private const val CATEGORY_HEADER = "category-header"
 private const val FRAMEWORK_PACKAGE = "android"
 
 internal val Section.pageSubtitle: String
@@ -136,15 +141,25 @@ internal fun LazyListScope.tweakRows(
     actions: DashboardActions,
     matches: List<SearchHit>? = null,
 ) {
-    val byKey = matches?.associateBy { it.entry.tweakKey }
-    val rows =
-        if (byKey == null) {
-            section.rows
-        } else {
-            val catalog = section.rows.associateBy { it.toggle.tweak.key }
-            byKey.keys.mapNotNull(catalog::get)
+    val matchesByKey = matches?.associateBy { it.entry.tweakKey }
+    val tiles = { rows: List<TweakRow> ->
+        tileGroup(rows, key = { "${section.key}:${it.toggle.tweak.key}" }, contentType = { "tweak" }) { row, shape ->
+            val key = row.toggle.tweak.key
+            TweakTile(row, errors[row.toggle.errorKey], shape, actions, match = matchesByKey?.get(key), dimmed = !section.scoped)
         }
-    tileGroup(rows, key = { "${section.key}:${it.toggle.tweak.key}" }, contentType = { "tweak" }) { row, shape ->
-        TweakTile(row, errors[row.toggle.errorKey], shape, actions, match = byKey?.get(row.toggle.tweak.key), dimmed = !section.scoped)
+    }
+    if (matchesByKey != null) {
+        val catalog = section.rows.associateBy { it.toggle.tweak.key }
+        tiles(matchesByKey.keys.mapNotNull(catalog::get))
+        return
+    }
+    val rowsByCategory = section.rows.groupBy { it.toggle.tweak.category }
+    tiles(rowsByCategory[null].orEmpty())
+    TweakCategory.entries.forEach { category ->
+        val rows = rowsByCategory[category] ?: return@forEach
+        item(key = "category:${category.name}", contentType = CATEGORY_HEADER) {
+            Column(Modifier.padding(top = SectionGap)) { SectionHeader(stringResource(category.title)) }
+        }
+        tiles(rows)
     }
 }

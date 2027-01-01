@@ -6,6 +6,11 @@
     <string name="sound_none">None</string>
 
     <string name="scope_systemui">System UI</string>
+    <string name="tweak_category_status_bar">Status bar</string>
+    <string name="tweak_category_quick_settings">Quick Settings</string>
+    <string name="tweak_category_notifications">Notifications</string>
+    <string name="tweak_category_lock_screen">Lock screen and biometrics</string>
+    <string name="tweak_category_screenshots">Screenshots</string>
     <string name="scope_system">System Framework</string>
     <string name="scope_launcher">Pixel Launcher</string>
     <string name="scope_gboard">Gboard</string>

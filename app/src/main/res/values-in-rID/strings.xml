@@ -6,6 +6,11 @@
     <string name="sound_none">Tidak ada</string>
 
     <string name="scope_systemui">System UI</string>
+    <string name="tweak_category_status_bar">Bilah status</string>
+    <string name="tweak_category_quick_settings">Setelan Cepat</string>
+    <string name="tweak_category_notifications">Notifikasi</string>
+    <string name="tweak_category_lock_screen">Layar kunci dan biometrik</string>
+    <string name="tweak_category_screenshots">Tangkapan layar</string>
     <string name="scope_system">System Framework</string>
     <string name="scope_launcher">Pixel Launcher</string>
     <string name="scope_gboard">Gboard</string>

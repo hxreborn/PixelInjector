@@ -72,6 +72,16 @@ enum class TweakGroup {
     FIREFOX,
 }
 
+enum class TweakCategory(
+    val title: Int,
+) {
+    STATUS_BAR(R.string.tweak_category_status_bar),
+    QUICK_SETTINGS(R.string.tweak_category_quick_settings),
+    NOTIFICATIONS(R.string.tweak_category_notifications),
+    LOCK_SCREEN(R.string.tweak_category_lock_screen),
+    SCREENSHOTS(R.string.tweak_category_screenshots),
+}
+
 class TweakEditor(
     val title: Int,
     val description: Int?,
@@ -121,6 +131,7 @@ class TweakUi(
     val title: Int,
     val description: Int,
     val group: TweakGroup,
+    val category: TweakCategory? = null,
     val editor: TweakEditor? = null,
     val slider: TweakSlider? = null,
     val sound: TweakSound? = null,
@@ -138,13 +149,21 @@ class TweakUi(
 
 val tweakUis: List<TweakUi> =
     listOf(
-        TweakUi("WarmTiles", Prefs.WARM_TILES, R.string.tweak_warm_tiles, R.string.tweak_warm_tiles_desc, TweakGroup.SYSTEM_UI),
+        TweakUi(
+            "WarmTiles",
+            Prefs.WARM_TILES,
+            R.string.tweak_warm_tiles,
+            R.string.tweak_warm_tiles_desc,
+            TweakGroup.SYSTEM_UI,
+            category = TweakCategory.QUICK_SETTINGS,
+        ),
         TweakUi(
             "AutoBrightness",
             Prefs.AUTO_BRIGHTNESS,
             R.string.tweak_auto_brightness,
             R.string.tweak_auto_brightness_desc,
             TweakGroup.SYSTEM_UI,
+            category = TweakCategory.QUICK_SETTINGS,
         ),
         TweakUi(
             "PillShot",
@@ -152,6 +171,7 @@ val tweakUis: List<TweakUi> =
             R.string.tweak_pill_shot,
             R.string.tweak_pill_shot_desc,
             TweakGroup.SYSTEM_UI,
+            category = TweakCategory.SCREENSHOTS,
             editor =
                 TweakEditor(
                     R.string.tweak_pill_shot_apps,
@@ -172,6 +192,7 @@ val tweakUis: List<TweakUi> =
             R.string.tweak_screenshot_sound,
             R.string.tweak_screenshot_sound_desc,
             TweakGroup.SYSTEM_UI,
+            category = TweakCategory.SCREENSHOTS,
         ),
         TweakUi(
             "EmptyShade",
@@ -179,6 +200,7 @@ val tweakUis: List<TweakUi> =
             R.string.tweak_empty_shade,
             R.string.tweak_empty_shade_desc,
             TweakGroup.SYSTEM_UI,
+            category = TweakCategory.NOTIFICATIONS,
             editor =
                 TweakEditor(
                     R.string.tweak_empty_shade_edit,
@@ -193,6 +215,7 @@ val tweakUis: List<TweakUi> =
             R.string.tweak_expand_notifications,
             R.string.tweak_expand_notifications_desc,
             TweakGroup.SYSTEM_UI,
+            category = TweakCategory.NOTIFICATIONS,
         ),
         TweakUi(
             "OngoingNoDismiss",
@@ -200,6 +223,7 @@ val tweakUis: List<TweakUi> =
             R.string.tweak_ongoing_no_dismiss,
             R.string.tweak_ongoing_no_dismiss_desc,
             TweakGroup.SYSTEM_UI,
+            category = TweakCategory.NOTIFICATIONS,
         ),
         TweakUi(
             "HideDndIcon",
@@ -207,6 +231,7 @@ val tweakUis: List<TweakUi> =
             R.string.tweak_hide_dnd_icon,
             R.string.tweak_hide_dnd_icon_desc,
             TweakGroup.SYSTEM_UI,
+            category = TweakCategory.STATUS_BAR,
         ),
         TweakUi(
             "TunerIcons",
@@ -214,6 +239,7 @@ val tweakUis: List<TweakUi> =
             R.string.tweak_tuner_icons,
             R.string.tweak_tuner_icons_desc,
             TweakGroup.SYSTEM_UI,
+            category = TweakCategory.STATUS_BAR,
             minSdk = Build.VERSION_CODES.CINNAMON_BUN,
         ),
         TweakUi(
@@ -222,6 +248,7 @@ val tweakUis: List<TweakUi> =
             R.string.tweak_charging_details,
             R.string.tweak_charging_details_desc,
             TweakGroup.SYSTEM_UI,
+            category = TweakCategory.LOCK_SCREEN,
         ),
         TweakUi(
             "NowPlayingChip",
@@ -229,6 +256,7 @@ val tweakUis: List<TweakUi> =
             R.string.tweak_now_playing_chip,
             R.string.tweak_now_playing_chip_desc,
             TweakGroup.SYSTEM_UI,
+            category = TweakCategory.STATUS_BAR,
             editor =
                 TweakEditor(R.string.tweak_now_playing_chip_edit, null, Destination.NowPlayingChipEditor) { prefs, resources ->
                     chipSideLabel(prefs[Prefs.NOW_PLAYING_CHIP_SIDE], resources)
@@ -240,6 +268,7 @@ val tweakUis: List<TweakUi> =
             R.string.tweak_download_chip,
             R.string.tweak_download_chip_desc,
             TweakGroup.SYSTEM_UI,
+            category = TweakCategory.STATUS_BAR,
             editor =
                 TweakEditor(R.string.tweak_download_chip_edit, null, Destination.DownloadChipEditor) { prefs, resources ->
                     chipSideLabel(prefs[Prefs.DOWNLOAD_CHIP_SIDE], resources)
@@ -251,6 +280,7 @@ val tweakUis: List<TweakUi> =
             R.string.tweak_fingerprint_icon,
             R.string.tweak_fingerprint_icon_desc,
             TweakGroup.SYSTEM_UI,
+            category = TweakCategory.LOCK_SCREEN,
             editor =
                 TweakEditor(R.string.tweak_fingerprint_icon_edit, null, Destination.FingerprintIconEditor) { prefs, resources ->
                     fingerprintStyleLabel(prefs[Prefs.FINGERPRINT_ICON_STYLE].substringBefore(':'), resources)
@@ -262,6 +292,7 @@ val tweakUis: List<TweakUi> =
             R.string.tweak_hide_shortcut_circles,
             R.string.tweak_hide_shortcut_circles_desc,
             TweakGroup.SYSTEM_UI,
+            category = TweakCategory.LOCK_SCREEN,
         ),
         TweakUi(
             "HeadsUpDuration",
@@ -269,6 +300,7 @@ val tweakUis: List<TweakUi> =
             R.string.tweak_heads_up_duration,
             R.string.tweak_heads_up_duration_desc,
             TweakGroup.SYSTEM_UI,
+            category = TweakCategory.NOTIFICATIONS,
             slider =
                 TweakSlider(
                     R.string.tweak_heads_up_seconds,
@@ -284,6 +316,7 @@ val tweakUis: List<TweakUi> =
             R.string.tweak_status_bar_double_tap,
             R.string.tweak_status_bar_double_tap_desc,
             TweakGroup.SYSTEM_UI,
+            category = TweakCategory.STATUS_BAR,
         ),
         TweakUi(
             "BiometricBypass",
@@ -291,6 +324,7 @@ val tweakUis: List<TweakUi> =
             R.string.tweak_biometric_bypass,
             R.string.tweak_biometric_bypass_desc,
             TweakGroup.SYSTEM_UI,
+            category = TweakCategory.LOCK_SCREEN,
             sound = TweakSound(R.string.tweak_biometric_sound, Prefs.BIOMETRIC_SOUND, Destination.SoundEditor),
         ),
         TweakUi(

@@ -6,6 +6,11 @@
     <string name="sound_none">无</string>
 
     <string name="scope_systemui">系统界面</string>
+    <string name="tweak_category_status_bar">状态栏</string>
+    <string name="tweak_category_quick_settings">快捷设置</string>
+    <string name="tweak_category_notifications">通知</string>
+    <string name="tweak_category_lock_screen">锁屏与生物识别</string>
+    <string name="tweak_category_screenshots">屏幕截图</string>
     <string name="scope_system">系统框架</string>
     <string name="scope_launcher">Pixel 启动器</string>
     <string name="scope_gboard">Gboard</string>
