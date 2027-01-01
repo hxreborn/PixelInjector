@@ -483,7 +483,7 @@
     <string name="licenses">开源许可</string>
     <string name="licenses_summary">此应用使用的库</string>
     <string name="tweak_now_playing_chip">正在播放状态条</string>
-    <string name="tweak_now_playing_chip_desc">在状态栏中显示应用图标和正在播放的曲目</string>
+    <string name="tweak_now_playing_chip_desc">在状态栏中显示应用图标和正在播放的曲目并可点按打开应用</string>
     <string name="tweak_now_playing_chip_edit">布局和颜色</string>
     <string name="now_playing_chip_width">标题最大宽度</string>
     <string name="now_playing_chip_width_value">%1$d dp</string>

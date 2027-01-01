@@ -498,7 +498,7 @@
     <string name="licenses">Lisensi sumber terbuka</string>
     <string name="licenses_summary">Pustaka yang digunakan untuk membangun aplikasi ini</string>
     <string name="tweak_now_playing_chip">Chip sedang diputar</string>
-    <string name="tweak_now_playing_chip_desc">Menampilkan ikon aplikasi dan lagu yang diputar di bilah status</string>
+    <string name="tweak_now_playing_chip_desc">Menampilkan ikon aplikasi dan lagu yang diputar di bilah status dan membuka aplikasi saat diketuk</string>
     <string name="tweak_now_playing_chip_edit">Tata letak dan warna</string>
     <string name="now_playing_chip_width">Lebar judul maksimum</string>
     <string name="now_playing_chip_width_value">%1$d dp</string>

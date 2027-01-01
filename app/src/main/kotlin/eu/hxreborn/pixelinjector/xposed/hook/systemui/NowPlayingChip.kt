@@ -1,7 +1,9 @@
 package eu.hxreborn.pixelinjector.xposed.hook.systemui
 
+import android.app.ActivityOptions
 import android.app.KeyguardManager
 import android.content.Context
+import android.content.Intent
 import android.graphics.Color
 import android.graphics.Typeface
 import android.graphics.drawable.Drawable
@@ -55,6 +57,7 @@ private var chip: LinearLayout? = null
 private val closing = CopyOnWriteArrayList<ChipSessions>()
 private var tint = Color.WHITE
 private var hasTrack = false
+private var player: MediaController? = null
 private var keyguardShown = false
 private var retired = false
 private val enabled = Switch(Prefs.NOW_PLAYING_CHIP) { updateSessions() }
@@ -118,6 +121,26 @@ internal val nowPlayingChip =
             }
         },
     )
+
+private fun openPlayer(context: Context) {
+    val target = player ?: return
+    val sessionActivity = target.sessionActivity
+    if (sessionActivity != null) {
+        val options =
+            ActivityOptions
+                .makeBasic()
+                .setPendingIntentBackgroundActivityStartMode(
+                    ActivityOptions.MODE_BACKGROUND_ACTIVITY_START_ALLOWED,
+                )
+        sessionActivity.send(options.toBundle())
+    } else {
+        val launch =
+            context.packageManager.getLaunchIntentForPackage(target.packageName)
+                ?: error("no launch intent")
+        context.startActivity(launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+    }
+    Logger.info("opened tweak=$TWEAK package=${target.packageName}")
+}
 
 private fun retireSessions() {
     retired = true
@@ -184,6 +207,7 @@ private fun attach(view: ViewGroup) {
                 ),
             )
         }
+    chip?.setOnClickListener { isolateChipCallback(TWEAK, "tap") { openPlayer(it.context) } }
     keyguardShown =
         view.context.getSystemService(KeyguardManager::class.java)?.isKeyguardLocked == true
     postUi(::setTitleTypeface)
@@ -326,6 +350,7 @@ private class ChipSessions(
         postUi {
             if (closed) return@postUi
             hasTrack = !title.isNullOrBlank()
+            player = selected
             chip?.let { view ->
                 if (view.iconView.drawable !== icon) view.iconView.setImageDrawable(icon)
                 if (!TextUtils.equals(view.titleView.text, title)) {
