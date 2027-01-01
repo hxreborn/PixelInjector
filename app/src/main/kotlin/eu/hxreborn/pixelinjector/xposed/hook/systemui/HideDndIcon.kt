@@ -21,6 +21,7 @@ import io.github.libxposed.api.XposedModule
 import java.lang.ref.WeakReference
 import java.lang.reflect.Field
 import java.lang.reflect.Method
+import java.lang.reflect.Modifier
 
 private const val TWEAK = "HideDndIcon"
 private const val ZEN_ICON_VIEW_MODEL =
@@ -38,7 +39,11 @@ private val ICON_CONTROLLERS =
         "com.android.systemui.statusbar.phone.ui.StatusBarIconControllerImpl",
         "com.android.systemui.statusbar.phone.StatusBarIconControllerImpl",
     )
-private const val STATUS_BAR_POLICY = "com.android.systemui.statusbar.phone.PhoneStatusBarPolicy"
+private val STATUS_BAR_POLICIES =
+    listOf(
+        "com.android.systemui.statusbar.phone.PhoneStatusBarPolicy",
+        "com.android.systemui.statusbar.phone.MiuiPhoneStatusBarPolicy",
+    )
 private const val MAX_POLICY_CLASS_INDEX = 15
 
 @Volatile private var bindings: DndIconBindings? = null
@@ -168,18 +173,18 @@ private class LegacyZenIcon(
             )
         }
 
-        private fun policyMethods(cl: ClassLoader): List<Method> {
-            val policy = orNullIfMissing { cl.loadClass(STATUS_BAR_POLICY) } ?: return emptyList()
-            val nested =
-                (0..MAX_POLICY_CLASS_INDEX).flatMap { index ->
-                    listOf(
-                        "$STATUS_BAR_POLICY\$\$ExternalSyntheticLambda$index",
-                        "$STATUS_BAR_POLICY\$$index",
-                    )
-                }
-            return (listOf(policy) + nested.mapNotNull { orNullIfMissing { cl.loadClass(it) } })
+        private fun policyMethods(cl: ClassLoader): List<Method> =
+            STATUS_BAR_POLICIES
+                .flatMap(::policyClassNames)
+                .mapNotNull { orNullIfMissing { cl.loadClass(it) } }
                 .flatMap { it.declaredMethods.asList() }
-        }
+                .filterNot { Modifier.isAbstract(it.modifiers) }
+
+        private fun policyClassNames(policy: String): List<String> =
+            listOf(policy) +
+                (0..MAX_POLICY_CLASS_INDEX).flatMap { index ->
+                    listOf("$policy\$\$ExternalSyntheticLambda$index", "$policy\$$index")
+                }
     }
 }
 
