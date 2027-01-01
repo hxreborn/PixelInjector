@@ -22,6 +22,7 @@ import androidx.compose.material.icons.outlined.Folder
 import androidx.compose.material.icons.outlined.HideSource
 import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.HorizontalRule
+import androidx.compose.material.icons.outlined.HourglassBottom
 import androidx.compose.material.icons.outlined.Keyboard
 import androidx.compose.material.icons.outlined.Layers
 import androidx.compose.material.icons.outlined.MoreVert
@@ -59,6 +60,7 @@ import eu.hxreborn.pixelinjector.prefs.PrefSpec
 import eu.hxreborn.pixelinjector.prefs.Prefs
 import eu.hxreborn.pixelinjector.prefs.StringPref
 import eu.hxreborn.pixelinjector.ui.navigation.Destination
+import eu.hxreborn.pixelinjector.util.durationText
 
 enum class TweakGroup {
     SYSTEM_UI,
@@ -88,6 +90,16 @@ class TweakEditor(
     val destination: Destination,
     val summary: (AppPrefs, Resources) -> String,
 )
+
+internal fun screenTimeLimitLabel(
+    minutes: Int,
+    resources: Resources,
+): String =
+    if (minutes == 0) {
+        resources.getString(R.string.screen_time_chip_limit_off)
+    } else {
+        durationText(minutes.toLong(), resources.configuration.locales[0])
+    }
 
 private fun chipSideLabel(
     side: String,
@@ -260,6 +272,18 @@ val tweakUis: List<TweakUi> =
             editor =
                 TweakEditor(R.string.tweak_now_playing_chip_edit, null, Destination.NowPlayingChipEditor) { prefs, resources ->
                     chipSideLabel(prefs[Prefs.NOW_PLAYING_CHIP_SIDE], resources)
+                },
+        ),
+        TweakUi(
+            "ScreenTimeChip",
+            Prefs.SCREEN_TIME_CHIP,
+            R.string.tweak_screen_time_chip,
+            R.string.tweak_screen_time_chip_desc,
+            TweakGroup.SYSTEM_UI,
+            category = TweakCategory.STATUS_BAR,
+            editor =
+                TweakEditor(R.string.tweak_screen_time_chip_edit, null, Destination.ScreenTimeChipEditor) { prefs, resources ->
+                    screenTimeLimitLabel(prefs[Prefs.SCREEN_TIME_LIMIT], resources)
                 },
         ),
         TweakUi(
@@ -508,6 +532,7 @@ private val tweakSymbols: Map<String, ImageVector> =
         "HideShortcutCircles" to Icons.Outlined.HideSource,
         "ChargingDetails" to Icons.Outlined.BatteryChargingFull,
         "NowPlayingChip" to Icons.Outlined.MusicNote,
+        "ScreenTimeChip" to Icons.Outlined.HourglassBottom,
         "DownloadChip" to Icons.Outlined.Download,
         "StatusBarDoubleTap" to Icons.Outlined.TouchApp,
         "ForceNewTask" to Icons.Outlined.Layers,

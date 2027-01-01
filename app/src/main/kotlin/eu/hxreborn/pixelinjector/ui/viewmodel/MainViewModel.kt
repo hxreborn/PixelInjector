@@ -73,6 +73,7 @@ import eu.hxreborn.pixelinjector.ui.util.LauncherApp
 import eu.hxreborn.pixelinjector.ui.util.Root
 import eu.hxreborn.pixelinjector.ui.util.loadLauncherApps
 import eu.hxreborn.pixelinjector.util.detail
+import eu.hxreborn.pixelinjector.util.resolveHomeActivity
 import io.github.libxposed.service.HookedTarget
 import io.github.libxposed.service.XposedService
 import kotlinx.coroutines.CoroutineScope
@@ -246,10 +247,7 @@ class MainViewModel(
 
     private fun resolveHomeApp(targets: List<HookedTarget>): HomeApp? {
         val pm = getApplication<Application>().packageManager
-        val home = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME)
-        val resolved =
-            runCatching { pm.resolveActivity(home, PackageManager.ResolveInfoFlags.of(PackageManager.MATCH_DEFAULT_ONLY.toLong())) }
-                .getOrNull() ?: return null
+        val resolved = runCatching { pm.resolveHomeActivity() }.getOrNull() ?: return null
         val packageName = resolved.activityInfo?.packageName ?: return null
         return HomeApp(
             packageName = packageName,

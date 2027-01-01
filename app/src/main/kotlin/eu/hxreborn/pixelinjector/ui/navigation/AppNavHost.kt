@@ -80,10 +80,12 @@ import eu.hxreborn.pixelinjector.ui.editor.EmptyShadeSheet
 import eu.hxreborn.pixelinjector.ui.editor.FingerprintIconSheet
 import eu.hxreborn.pixelinjector.ui.editor.NowPlayingChipSheet
 import eu.hxreborn.pixelinjector.ui.editor.RulesEditorScreen
+import eu.hxreborn.pixelinjector.ui.editor.ScreenTimeChipSheet
 import eu.hxreborn.pixelinjector.ui.editor.SoundSheet
 import eu.hxreborn.pixelinjector.ui.log.ModuleLogScreen
 import eu.hxreborn.pixelinjector.ui.reload.ProgressSheet
 import eu.hxreborn.pixelinjector.ui.reload.TargetsSheet
+import eu.hxreborn.pixelinjector.ui.screentime.rememberScreenTimeReading
 import eu.hxreborn.pixelinjector.ui.support.AboutActions
 import eu.hxreborn.pixelinjector.ui.support.AboutScreen
 import eu.hxreborn.pixelinjector.ui.support.ChangelogScreen
@@ -403,6 +405,33 @@ private fun AppNavigation(
                         onOpacityChange = { viewModel.save(Prefs.NOW_PLAYING_CHIP_OPACITY, it) },
                         isDefault = prefs.hasDefaults(Prefs.NOW_PLAYING_CHIP_LAYOUT),
                         onResetToDefault = { viewModel.resetToDefault(Prefs.NOW_PLAYING_CHIP_LAYOUT) },
+                    )
+                }
+                entry<Destination.ScreenTimeChipEditor>(metadata = BottomSheetSceneStrategy.bottomSheet()) {
+                    ScreenTimeChipSheet(
+                        reading = rememberScreenTimeReading(),
+                        side = prefs[Prefs.SCREEN_TIME_CHIP_SIDE],
+                        limitMinutes = prefs[Prefs.SCREEN_TIME_LIMIT],
+                        dayStartMinutes = prefs[Prefs.SCREEN_TIME_DAY_START],
+                        font = ChipFont.fromPreference(prefs[Prefs.SCREEN_TIME_CHIP_FONT]),
+                        textColor = prefs[Prefs.SCREEN_TIME_CHIP_TEXT_COLOR],
+                        chipColor = prefs[Prefs.SCREEN_TIME_CHIP_COLOR],
+                        opacity = prefs[Prefs.SCREEN_TIME_CHIP_OPACITY],
+                        textSize = prefs[Prefs.SCREEN_TIME_CHIP_TEXT_SIZE],
+                        padding = prefs[Prefs.SCREEN_TIME_CHIP_PADDING],
+                        margin = prefs[Prefs.SCREEN_TIME_CHIP_MARGIN],
+                        onSideChange = { viewModel.save(Prefs.SCREEN_TIME_CHIP_SIDE, it) },
+                        onLimitChange = { viewModel.save(Prefs.SCREEN_TIME_LIMIT, it) },
+                        onDayStartChange = { viewModel.save(Prefs.SCREEN_TIME_DAY_START, it) },
+                        onFontChange = { viewModel.save(Prefs.SCREEN_TIME_CHIP_FONT, it.preferenceValue) },
+                        onTextColorChange = { viewModel.save(Prefs.SCREEN_TIME_CHIP_TEXT_COLOR, it) },
+                        onChipColorChange = { viewModel.save(Prefs.SCREEN_TIME_CHIP_COLOR, it) },
+                        onOpacityChange = { viewModel.save(Prefs.SCREEN_TIME_CHIP_OPACITY, it) },
+                        onTextSizeChange = { viewModel.save(Prefs.SCREEN_TIME_CHIP_TEXT_SIZE, it) },
+                        onPaddingChange = { viewModel.save(Prefs.SCREEN_TIME_CHIP_PADDING, it) },
+                        onMarginChange = { viewModel.save(Prefs.SCREEN_TIME_CHIP_MARGIN, it) },
+                        isDefault = prefs.hasDefaults(Prefs.SCREEN_TIME_CHIP_LAYOUT),
+                        onResetToDefault = { viewModel.resetToDefault(Prefs.SCREEN_TIME_CHIP_LAYOUT) },
                     )
                 }
                 entry<Destination.DownloadChipEditor>(metadata = BottomSheetSceneStrategy.bottomSheet()) {

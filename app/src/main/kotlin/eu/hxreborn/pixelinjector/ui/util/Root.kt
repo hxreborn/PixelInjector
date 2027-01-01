@@ -9,7 +9,9 @@ import eu.hxreborn.pixelinjector.BuildConfig
 import eu.hxreborn.pixelinjector.InstallDiagnostics
 import eu.hxreborn.pixelinjector.ModuleConstants
 import eu.hxreborn.pixelinjector.Target
+import eu.hxreborn.pixelinjector.util.UsageEvent
 import java.io.File
+import java.time.ZoneId
 
 object Root {
     internal sealed interface LogRead {
@@ -34,11 +36,12 @@ object Root {
         val name: String,
     )
 
+    private val userId: Int get() = Process.myUid() / UID_RANGE_PER_USER
+
+    private fun hasRoot(): Boolean = Shell.getShell().isRoot.also { rooted -> if (!rooted) Shell.getCachedShell()?.close() }
+
     fun forceStop(packages: Set<String>): List<String>? {
-        if (!Shell.getShell().isRoot) {
-            Shell.getCachedShell()?.close()
-            return null
-        }
+        if (!hasRoot()) return null
         val script =
             packages.joinToString("\n") { pkg ->
                 "pidof $pkg >/dev/null 2>&1 && am force-stop $pkg && echo $pkg"
@@ -51,14 +54,22 @@ object Root {
             .filter { it in packages }
     }
 
+    internal fun readUsageEvents(): List<UsageEvent>? {
+        if (!hasRoot()) return null
+        val zone = ZoneId.systemDefault()
+        return Shell
+            .cmd(usageDumpCommand(userId))
+            .exec()
+            .out
+            .mapNotNull { parseDumpedUsageEvent(it, zone) }
+            .ifEmpty { null }
+    }
+
     fun copyReadable(
         source: String,
         target: File,
     ): Boolean {
-        if (!Shell.getShell().isRoot) {
-            Shell.getCachedShell()?.close()
-            return false
-        }
+        if (!hasRoot()) return false
         target.delete()
         val from = shellQuote(source)
         val to = shellQuote(target.path)
@@ -66,10 +77,7 @@ object Root {
     }
 
     internal fun readModuleLog(): LogRead {
-        if (!Shell.getShell().isRoot) {
-            Shell.getCachedShell()?.close()
-            return LogRead.Denied
-        }
+        if (!hasRoot()) return LogRead.Denied
         val out =
             Shell
                 .cmd(
@@ -98,7 +106,7 @@ object Root {
 
     private fun readInstallDiagnostics(processes: List<RunningProcess>): Map<String, InstallDiagnostics> {
         val data = Environment.getDataDirectory()
-        val user = Process.myUid() / UID_RANGE_PER_USER
+        val user = userId
         val packages = File(data, "user_de/$user")
         val commands =
             buildList {

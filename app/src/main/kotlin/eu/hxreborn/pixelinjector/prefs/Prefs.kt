@@ -47,6 +47,55 @@ object Prefs {
     const val CHIP_OPACITY_MAX = 100
     const val CHIP_OPACITY_DEFAULT = 20
     val NOW_PLAYING_CHIP = BoolPref("systemui.nowPlayingChip", false).register()
+    val SCREEN_TIME_CHIP = BoolPref("systemui.screenTimeChip", false).register()
+    const val SCREEN_TIME_LIMIT_MAX = 720
+    const val SCREEN_TIME_LIMIT_STEP = 30
+    val SCREEN_TIME_LIMIT = IntPref("systemui.screenTimeChip.budgetMinutes", 0).register()
+    const val SCREEN_TIME_DAY_START_MAX = 720
+    const val SCREEN_TIME_DAY_START_STEP = 30
+    val SCREEN_TIME_DAY_START = IntPref("systemui.screenTimeChip.dayStartMinutes", 420).register()
+    val SCREEN_TIME_CHIP_SIDE =
+        StringPref(
+            "systemui.screenTimeChip.side",
+            CHIP_SIDE_RIGHT,
+        ).register()
+    val SCREEN_TIME_CHIP_FONT =
+        StringPref(
+            "systemui.screenTimeChip.font",
+            ChipFont.DEFAULT.preferenceValue,
+        ).register()
+    val SCREEN_TIME_CHIP_TEXT_COLOR =
+        IntPref(
+            "systemui.screenTimeChip.textColor",
+            CHIP_COLOR_FOLLOWS_STATUS_BAR,
+        ).register()
+    val SCREEN_TIME_CHIP_COLOR =
+        IntPref(
+            "systemui.screenTimeChip.chipColor",
+            CHIP_COLOR_FOLLOWS_STATUS_BAR,
+        ).register()
+    val SCREEN_TIME_CHIP_OPACITY =
+        IntPref("systemui.screenTimeChip.chipOpacity", CHIP_OPACITY_DEFAULT).register()
+    const val SCREEN_TIME_VERTICAL_PADDING = 3
+    val SCREEN_TIME_TEXT_SIZE_RANGE = 8..18
+    val SCREEN_TIME_PADDING_RANGE = 0..16
+    val SCREEN_TIME_MARGIN_RANGE = 0..24
+    val SCREEN_TIME_CHIP_TEXT_SIZE = IntPref("systemui.screenTimeChip.textSize", 12).register()
+    val SCREEN_TIME_CHIP_PADDING = IntPref("systemui.screenTimeChip.padding", 6).register()
+    val SCREEN_TIME_CHIP_MARGIN = IntPref("systemui.screenTimeChip.margin", 3).register()
+    val SCREEN_TIME_CHIP_LAYOUT =
+        listOf(
+            SCREEN_TIME_LIMIT,
+            SCREEN_TIME_DAY_START,
+            SCREEN_TIME_CHIP_SIDE,
+            SCREEN_TIME_CHIP_FONT,
+            SCREEN_TIME_CHIP_TEXT_COLOR,
+            SCREEN_TIME_CHIP_COLOR,
+            SCREEN_TIME_CHIP_OPACITY,
+            SCREEN_TIME_CHIP_TEXT_SIZE,
+            SCREEN_TIME_CHIP_PADDING,
+            SCREEN_TIME_CHIP_MARGIN,
+        )
     val NOW_PLAYING_CHIP_SIDE =
         StringPref(
             "systemui.nowPlayingChip.side",

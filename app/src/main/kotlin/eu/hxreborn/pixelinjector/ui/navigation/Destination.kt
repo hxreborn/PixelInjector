@@ -37,6 +37,9 @@ sealed interface Destination : NavKey {
     data object NowPlayingChipEditor : Destination
 
     @Serializable
+    data object ScreenTimeChipEditor : Destination
+
+    @Serializable
     data object DownloadChipEditor : Destination
 
     @Serializable

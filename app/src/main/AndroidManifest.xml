@@ -48,6 +48,15 @@
             </intent-filter>
         </activity>
 
+        <activity
+            android:name=".ui.screentime.ScreenTimeActivity"
+            android:excludeFromRecents="true"
+            android:exported="true"
+            android:launchMode="singleInstance"
+            android:noHistory="true"
+            android:taskAffinity=""
+            android:theme="@style/Theme.PixelInjector.Popup" />
+
         <service
             android:name=".support.GeckoWatch"
             android:exported="false"
