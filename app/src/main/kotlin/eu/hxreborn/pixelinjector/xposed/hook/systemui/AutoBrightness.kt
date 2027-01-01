@@ -48,6 +48,7 @@ import java.lang.reflect.Proxy
 
 private const val TWEAK = "AutoBrightness"
 private const val SLIDER_KT = "com.android.systemui.brightness.ui.compose.BrightnessSliderKt"
+private const val XIAOMI_SLIDER = "com.android.systemui.settings.brightness.MiuiBrightnessSlider"
 private const val SLIDER_VIEW_MODEL =
     "com.android.systemui.brightness.ui.viewmodel.BrightnessSliderViewModel"
 private const val SLIDER_LAMBDA = "$SLIDER_KT\$\$ExternalSyntheticLambda"
@@ -592,6 +593,12 @@ private fun XposedModule.installAutoBrightness(cl: ClassLoader): Boolean {
     if (orNullIfMissing { cl.loadClass(SLIDER_KT) } == null) {
         Logger.info(
             "install skipped tweak=$TWEAK member=BrightnessSliderKt build=${Build.ID} reason=view-slider",
+        )
+        return false
+    }
+    if (orNullIfMissing { cl.loadClass(XIAOMI_SLIDER) } != null) {
+        Logger.info(
+            "install skipped tweak=$TWEAK member=MiuiBrightnessSlider build=${Build.ID} reason=view-slider",
         )
         return false
     }
