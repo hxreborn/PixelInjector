@@ -55,6 +55,7 @@ import androidx.compose.material.icons.outlined.Insights
 import androidx.compose.material.icons.outlined.Lightbulb
 import androidx.compose.material.icons.outlined.NewReleases
 import androidx.compose.material.icons.outlined.Notifications
+import androidx.compose.material.icons.outlined.Palette
 import androidx.compose.material.icons.outlined.Refresh
 import androidx.compose.material.icons.outlined.Sell
 import androidx.compose.material.icons.outlined.StarOutline
@@ -153,6 +154,7 @@ class SettingsActions(
     val onReloadOnToggle: (Boolean) -> Unit,
     val onModuleLog: () -> Unit,
     val onUseSystemFont: (Boolean) -> Unit,
+    val onUseDynamicColors: (Boolean) -> Unit,
     val onDateFormat: () -> Unit,
     val onAbout: () -> Unit,
 )
@@ -177,6 +179,7 @@ fun SettingsScreen(
     reloadOnToggle: Boolean,
     dateStyle: DateStyle,
     useSystemFont: Boolean,
+    useDynamicColors: Boolean,
     actions: SettingsActions,
     onBack: () -> Unit,
 ) {
@@ -244,7 +247,7 @@ fun SettingsScreen(
                 }
             }
             Spacer(Modifier.height(SectionGap))
-            Group(stringResource(R.string.settings_display), 5) { index, shape ->
+            Group(stringResource(R.string.settings_display), 6) { index, shape ->
                 when (index) {
                     0 -> {
                         SwitchTile(
@@ -287,6 +290,17 @@ fun SettingsScreen(
                             null,
                             useSystemFont,
                             actions.onUseSystemFont,
+                        )
+                    }
+
+                    4 -> {
+                        SwitchTile(
+                            shape,
+                            Icons.Outlined.Palette,
+                            stringResource(R.string.dynamic_colors),
+                            stringResource(R.string.dynamic_colors_summary),
+                            useDynamicColors,
+                            actions.onUseDynamicColors,
                         )
                     }
 

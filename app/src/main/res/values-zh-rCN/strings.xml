@@ -503,6 +503,8 @@
     <string name="now_playing_chip_opacity">状态条不透明度</string>
     <string name="now_playing_chip_opacity_value">%1$d%%</string>
     <string name="use_system_font">使用系统字体</string>
+    <string name="dynamic_colors">动态配色</string>
+    <string name="dynamic_colors_summary">在此应用中使用壁纸颜色</string>
 
     <string name="dashboard_system">系统</string>
     <string name="dashboard_apps">应用</string>

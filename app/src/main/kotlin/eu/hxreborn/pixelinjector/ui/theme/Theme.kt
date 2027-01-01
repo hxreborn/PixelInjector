@@ -6,10 +6,13 @@ import androidx.compose.material3.MaterialExpressiveTheme
 import androidx.compose.material3.MotionScheme
 import androidx.compose.material3.Typography
 import androidx.compose.material3.darkColorScheme
+import androidx.compose.material3.dynamicDarkColorScheme
+import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
+import androidx.compose.ui.platform.LocalContext
 
 private val lightScheme =
     lightColorScheme(
@@ -93,14 +96,23 @@ private val darkScheme =
 @Composable
 fun AppTheme(
     useSystemFont: Boolean,
+    useDynamicColors: Boolean,
     content: @Composable () -> Unit,
 ) {
     val systemFont = if (useSystemFont) systemFontFamily() else null
     val textStyles = remember(systemFont) { systemFont?.let(::AppTextStyles) ?: DefaultAppText }
     val typography = remember(systemFont) { systemFont?.let { Typography(it) } ?: AppTypography }
+    val dark = isSystemInDarkTheme()
+    val colorScheme =
+        when {
+            useDynamicColors && dark -> dynamicDarkColorScheme(LocalContext.current)
+            useDynamicColors -> dynamicLightColorScheme(LocalContext.current)
+            dark -> darkScheme
+            else -> lightScheme
+        }
     CompositionLocalProvider(LocalAppText provides textStyles) {
         MaterialExpressiveTheme(
-            colorScheme = if (isSystemInDarkTheme()) darkScheme else lightScheme,
+            colorScheme = colorScheme,
             motionScheme = MotionScheme.expressive(),
             typography = typography,
             content = content,

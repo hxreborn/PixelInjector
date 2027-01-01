@@ -142,6 +142,7 @@ private fun AppNavigation(
     val hideUnavailable by viewModel.hideUnavailable.collectAsStateWithLifecycle()
     val showPackages by viewModel.showPackages.collectAsStateWithLifecycle()
     val useSystemFont by viewModel.useSystemFont.collectAsStateWithLifecycle()
+    val useDynamicColors by viewModel.useDynamicColors.collectAsStateWithLifecycle()
     val dateStyle by viewModel.dateStyle.collectAsStateWithLifecycle()
     val prefs by viewModel.prefs.collectAsStateWithLifecycle()
     val targets by viewModel.reloadTargets.collectAsStateWithLifecycle()
@@ -572,6 +573,7 @@ private fun AppNavigation(
                         reloadOnToggle = reloadOnToggle,
                         dateStyle = dateStyle,
                         useSystemFont = useSystemFont,
+                        useDynamicColors = useDynamicColors,
                         actions =
                             SettingsActions(
                                 onCheck = { viewModel.support.checkRelease(force = true) },
@@ -616,6 +618,7 @@ private fun AppNavigation(
                                 onReloadOnToggle = viewModel::setReloadOnToggle,
                                 onModuleLog = { push(Destination.ModuleLog) },
                                 onUseSystemFont = viewModel::setUseSystemFont,
+                                onUseDynamicColors = viewModel::setUseDynamicColors,
                                 onDateFormat = { push(Destination.DateFormat) },
                                 onAbout = { push(Destination.About) },
                             ),

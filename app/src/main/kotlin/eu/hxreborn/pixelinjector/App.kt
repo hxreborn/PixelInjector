@@ -37,6 +37,9 @@ class App :
     private val _useSystemFont = MutableStateFlow(false)
     val useSystemFont: StateFlow<Boolean> = _useSystemFont.asStateFlow()
 
+    private val _useDynamicColors = MutableStateFlow(true)
+    val useDynamicColors: StateFlow<Boolean> = _useDynamicColors.asStateFlow()
+
     private val _dateStyle = MutableStateFlow(DateStyle.SYSTEM)
     val dateStyle: StateFlow<DateStyle> = _dateStyle.asStateFlow()
 
@@ -67,6 +70,7 @@ class App :
         _showPackages.value = state.getBoolean(SHOW_PACKAGES, false)
         _reloadOnToggle.value = state.getBoolean(RELOAD_ON_TOGGLE, false)
         _useSystemFont.value = state.getBoolean(USE_SYSTEM_FONT, false)
+        _useDynamicColors.value = state.getBoolean(USE_DYNAMIC_COLORS, true)
         _dateStyle.value =
             DateStyle.entries.firstOrNull { it.name == state.getString(DATE_STYLE, null) }
                 ?: DateStyle.SYSTEM
@@ -108,6 +112,11 @@ class App :
         _useSystemFont.value = enabled
     }
 
+    fun setUseDynamicColors(enabled: Boolean) {
+        state.edit { putBoolean(USE_DYNAMIC_COLORS, enabled) }
+        _useDynamicColors.value = enabled
+    }
+
     fun setDateStyle(style: DateStyle) {
         state.edit { putString(DATE_STYLE, style.name) }
         _dateStyle.value = style
@@ -125,6 +134,7 @@ class App :
         private const val SHOW_PACKAGES = "showPackages"
         private const val RELOAD_ON_TOGGLE = "reloadOnToggle"
         private const val USE_SYSTEM_FONT = "useSystemFont"
+        private const val USE_DYNAMIC_COLORS = "useDynamicColors"
         private const val DATE_STYLE = "dateStyle"
         private const val SHELL_TIMEOUT_SECONDS = 10L
 

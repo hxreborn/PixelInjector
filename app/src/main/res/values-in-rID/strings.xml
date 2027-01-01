@@ -518,6 +518,8 @@
     <string name="now_playing_chip_opacity">Opasitas chip</string>
     <string name="now_playing_chip_opacity_value">%1$d%%</string>
     <string name="use_system_font">Gunakan font sistem</string>
+    <string name="dynamic_colors">Warna dinamis</string>
+    <string name="dynamic_colors_summary">Menggunakan warna wallpaper di aplikasi ini</string>
 
     <string name="dashboard_system">Sistem</string>
     <string name="dashboard_apps">Aplikasi</string>

@@ -32,7 +32,8 @@ class MainActivity : ComponentActivity() {
         ComposeMaterial3Flags.isCheckboxStylingFixEnabled = true
         setContent {
             val useSystemFont by viewModel.useSystemFont.collectAsStateWithLifecycle()
-            AppTheme(useSystemFont = useSystemFont) {
+            val useDynamicColors by viewModel.useDynamicColors.collectAsStateWithLifecycle()
+            AppTheme(useSystemFont = useSystemFont, useDynamicColors = useDynamicColors) {
                 val dateStyle by viewModel.dateStyle.collectAsStateWithLifecycle()
                 CompositionLocalProvider(LocalDateStyle provides dateStyle) { AppNavHost(viewModel) }
             }

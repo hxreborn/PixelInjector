@@ -184,6 +184,10 @@ class MainViewModel(
 
     fun setUseSystemFont(enabled: Boolean) = app.setUseSystemFont(enabled)
 
+    val useDynamicColors: StateFlow<Boolean> = app.useDynamicColors
+
+    fun setUseDynamicColors(enabled: Boolean) = app.setUseDynamicColors(enabled)
+
     val dateStyle: StateFlow<DateStyle> = app.dateStyle
 
     fun setDateStyle(style: DateStyle) = app.setDateStyle(style)
