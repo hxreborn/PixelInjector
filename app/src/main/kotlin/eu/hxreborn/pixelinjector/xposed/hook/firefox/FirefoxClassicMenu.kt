@@ -143,9 +143,6 @@ private const val BACKGROUND_COLOR = 1
 private const val BACKGROUND_SHAPE = 2
 private const val MIN_HEIGHT = 2
 private const val SURFACE_COLOR = 2
-private const val LIST_ITEM_DESCRIPTION = 5
-private const val LIST_ITEM_HEIGHT = 8
-private const val LIST_ITEM_CONTENT_MAX_LINES = 5
 private val stockRowHeights = setOf(56f, 52f)
 
 private val menuFragments = listOf("MenuDialogFragment", "MenuFragment")
@@ -255,6 +252,15 @@ private fun Method.takes(
     index: Int,
     type: Class<*>?,
 ) = parameterTypes.getOrNull(index) == type
+
+private fun Method.rowMinHeightAt() = parameterTypes.indexOf(Float::class.javaPrimitiveType)
+
+private fun Method.rowDescriptionAt() =
+    parameterTypes.take(rowMinHeightAt().coerceAtLeast(0)).lastIndexOf(String::class.java)
+
+private fun Method.labelMaxLinesAt() = parameterTypes.lastIndexOf(String::class.java) - 1
+
+private fun Method.changedFlagsAt() = parameterTypes.lastIndexOf(Int::class.javaPrimitiveType)
 
 private class WindowBindings(
     val fragments: List<MenuFragment>,
@@ -790,14 +796,12 @@ private class ComposeBindings(
                         ?: throw NoSuchFieldException("Unit.INSTANCE"),
                 iconListItem =
                     cl.loadClass(LIST_ITEM_KT).firstDeclared("ListItemKt.IconListItem") {
-                        it.name.startsWith("IconListItem-") &&
-                            it.takes(LIST_ITEM_DESCRIPTION, String::class.java) &&
-                            it.takes(LIST_ITEM_HEIGHT, Float::class.javaPrimitiveType)
+                        it.name.startsWith("IconListItem-") && it.rowDescriptionAt() > 0
                     },
                 listItemContent =
                     cl.loadClass(LIST_ITEM_KT).firstDeclared("ListItemKt.ListItemContent") {
                         it.name.startsWith("ListItemContent-") &&
-                            it.takes(LIST_ITEM_CONTENT_MAX_LINES, Int::class.javaPrimitiveType)
+                            it.takes(it.labelMaxLinesAt(), Int::class.javaPrimitiveType)
                     },
                 icon =
                     cl.loadClass(ICON_KT).firstDeclared("IconKt.Icon") {
@@ -861,8 +865,12 @@ private class ComposeBindings(
                         ?: throw NoSuchFieldException("Modifier.Companion"),
                 wrapContentWidth =
                     cl.loadClass(SIZE_KT).firstDeclared("SizeKt.wrapContentWidth") {
-                        it.name.startsWith("wrapContentWidth") && it.parameterCount == 2 &&
-                            it.takes(1, Int::class.javaPrimitiveType)
+                        val defaultsMask = it.parameterTypes.drop(1)
+                        it.name.startsWith("wrapContentWidth") &&
+                            (
+                                defaultsMask.isEmpty() ||
+                                    defaultsMask == listOf(Int::class.javaPrimitiveType)
+                            )
                     },
                 size =
                     cl.loadClass(SIZE_KT).firstDeclared("SizeKt.size") {
@@ -1265,6 +1273,13 @@ private fun ComposeBindings.emitBalanced(
     return false
 }
 
+private fun ComposeBindings.contentWidthModifier(modifier: Any): Any =
+    if (wrapContentWidth.parameterCount == 1) {
+        wrapContentWidth.invoke(null, modifier)
+    } else {
+        wrapContentWidth.invoke(null, modifier, WRAP_CONTENT_DEFAULTS_MASK)
+    }
+
 private fun ComposeBindings.navButtonModifier(
     stock: Any?,
     container: Long,
@@ -1273,7 +1288,7 @@ private fun ComposeBindings.navButtonModifier(
     sheetSurface.remove()
     try {
         var modifier = stock ?: modifierCompanion
-        modifier = wrapContentWidth.invoke(null, modifier, WRAP_CONTENT_DEFAULTS_MASK)
+        modifier = contentWidthModifier(modifier)
         modifier = size.invoke(null, modifier, NAV_BUTTON_DP)
         modifier = clip.invoke(null, modifier, circleShape)
         modifier = background.invoke(null, modifier, container, circleShape)
@@ -1543,17 +1558,19 @@ private fun XposedModule.hookMenuRows(compose: ComposeBindings) {
         if (switch.enabled && menuScope.get() == MenuScope.HEADER) null else chain.proceed()
     }
     val groupComposerAt = compose.composerIndex(compose.menuGroup)
+    val groupChangedAt = compose.menuGroup.changedFlagsAt()
     menuHook(compose.menuGroup) { chain ->
         if (!switch.enabled) return@menuHook chain.proceed()
-        compose.emitGroupDivider(chain.getArg(groupComposerAt), chain.args.last() as Int)
+        compose.emitGroupDivider(chain.getArg(groupComposerAt), chain.getArg(groupChangedAt) as Int)
         within(MenuScope.GROUP) { chain.proceed() }
     }
     val libraryComposerAt = compose.composerIndex(compose.libraryGroup)
+    val libraryChangedAt = compose.libraryGroup.changedFlagsAt()
     menuHook(compose.libraryGroup) { chain ->
         if (!switch.enabled) return@menuHook chain.proceed()
         val defaults = compose.menuItem.plainDefaults
         val composer = chain.getArg(libraryComposerAt)
-        val changed = chain.args.last() as Int
+        val changed = chain.getArg(libraryChangedAt) as Int
         compose.emitGroupDivider(composer, changed)
         val rewindable = compose.rewind?.markerOf(composer) != null
         if (defaults == null || !rewindable || LIBRARY_ROWS in failedEmissions) {
@@ -1635,9 +1652,10 @@ private fun XposedModule.hookMenuRows(compose: ComposeBindings) {
         chain.proceedReplacing(0, replacement)
     }
     hookCompactRow(compose.iconListItem)
+    val labelMaxLinesAt = compose.listItemContent.labelMaxLinesAt()
     menuHook(compose.listItemContent) { chain ->
         if (!switch.enabled || menuScope.get() != MenuScope.ROW) return@menuHook chain.proceed()
-        chain.proceedReplacing(LIST_ITEM_CONTENT_MAX_LINES, SINGLE_LINE)
+        chain.proceedReplacing(labelMaxLinesAt, SINGLE_LINE)
     }
     listOf(compose.background to BACKGROUND_COLOR, compose.surfaceComposable to SURFACE_COLOR)
         .forEach { (method, colorAt) ->
@@ -1650,11 +1668,13 @@ private fun XposedModule.hookMenuRows(compose: ComposeBindings) {
 }
 
 private fun XposedModule.hookCompactRow(listItem: Method) {
+    val descriptionAt = listItem.rowDescriptionAt()
+    val minHeightAt = listItem.rowMinHeightAt()
     menuHook(listItem) { chain ->
         if (!switch.enabled || menuScope.get() != MenuScope.ROW) return@menuHook chain.proceed()
         val args = chain.args.toTypedArray<Any?>()
-        args[LIST_ITEM_DESCRIPTION] = null
-        if (args[LIST_ITEM_HEIGHT] in stockRowHeights) args[LIST_ITEM_HEIGHT] = ROW_HEIGHT_DP
+        args[descriptionAt] = null
+        if (args[minHeightAt] in stockRowHeights) args[minHeightAt] = ROW_HEIGHT_DP
         chain.proceed(args)
     }
 }
