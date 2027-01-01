@@ -1,3 +1,24 @@
+## [2.4.0](https://github.com/hxreborn/PixelInjector/compare/v2.3.0...v2.4.0) (2027-01-01)
+
+### Features
+
+* **tweak:** add HideVpn ([df0adf6](https://github.com/hxreborn/PixelInjector/commit/df0adf6baede92c85eff4e518a88efca0f4ed7a1))
+* **tweak:** add ScreenTimeChip ([d57c1cb](https://github.com/hxreborn/PixelInjector/commit/d57c1cb828de71f806a20034beb4dfe78ffcca07))
+* **tweak:** open the player on NowPlayingChip tap ([e2fb0db](https://github.com/hxreborn/PixelInjector/commit/e2fb0dbfd93ed44716675e884f59fa6aea39cefc))
+* **ui:** add a dynamic colors switch ([c387263](https://github.com/hxreborn/PixelInjector/commit/c38726321aec2fce3a0bdd29a96accf36705b790)), closes [#147](https://github.com/hxreborn/PixelInjector/issues/147)
+* **ui:** group System UI tweaks by category ([061a3e9](https://github.com/hxreborn/PixelInjector/commit/061a3e9eae2c834e9a3a88141a7533bd771a6a9d))
+
+### Bug Fixes
+
+* **tweak:** hide the icon in HideDndIcon on HyperOS ([d5bcc45](https://github.com/hxreborn/PixelInjector/commit/d5bcc452aa60f46638a430c176709075f8127ca4)), closes [#145](https://github.com/hxreborn/PixelInjector/issues/145)
+* **tweak:** skip AutoBrightness on HyperOS ([5ccf4ae](https://github.com/hxreborn/PixelInjector/commit/5ccf4aee5ea833fc6508ffab97e86edb888c911f)), closes [#145](https://github.com/hxreborn/PixelInjector/issues/145)
+* **tweak:** support Firefox 151 to 158 in FirefoxClassicMenu ([7076f68](https://github.com/hxreborn/PixelInjector/commit/7076f68047647abd9611053e4f63d6464eeb91d0)), closes [#146](https://github.com/hxreborn/PixelInjector/issues/146)
+* **ui:** keep slider descriptions in place during a drag ([f320d95](https://github.com/hxreborn/PixelInjector/commit/f320d9534118a4284bfdab06c38f570b1ce6d33c))
+
+### Refactor
+
+* **tweak:** share status bar chip code with NowPlayingChip ([aa1ad18](https://github.com/hxreborn/PixelInjector/commit/aa1ad182cc901d28e3140a9194aa48845515da9f))
+
 ## [2.3.0](https://github.com/hxreborn/PixelInjector/compare/v2.2.0...v2.3.0) (2026-12-25)
 
 ### Features
